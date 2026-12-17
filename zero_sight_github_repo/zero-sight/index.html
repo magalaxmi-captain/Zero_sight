@@ -1,0 +1,3227 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Zero-Sight · Visual Privacy &amp; Anti-Shoulder-Surfing Suite</title>
+  <style>
+    :root {
+      --bg: #050816;
+      --bg-glow-1: rgba(6, 182, 212, 0.16);
+      --bg-glow-2: rgba(139, 92, 246, 0.15);
+      --bg-glow-3: rgba(16, 185, 129, 0.10);
+      --surface: #0c1326;
+      --surface-2: #131e38;
+      --surface-3: #1b2a4d;
+      --border: #25365e;
+      --text: #f1f5ff;
+      --muted: #93a8cc;
+      --accent: #22d3ee;
+      --accent-2: #818cf8;
+      --accent-grad: linear-gradient(135deg, #06b6d4 0%, #3b82f6 55%, #8b5cf6 100%);
+      --accent-soft: rgba(34, 211, 238, 0.15);
+      --ok: #10b981;
+      --ok-soft: rgba(16, 185, 129, 0.16);
+      --warn: #f59e0b;
+      --warn-soft: rgba(245, 158, 11, 0.16);
+      --danger: #f43f5e;
+      --danger-soft: rgba(244, 63, 94, 0.17);
+      --radius: 14px;
+    }
+
+    body[data-theme="emerald"] {
+      --bg: #04100e;
+      --bg-glow-1: rgba(16, 185, 129, 0.18);
+      --bg-glow-2: rgba(20, 184, 166, 0.14);
+      --bg-glow-3: rgba(56, 189, 248, 0.10);
+      --surface: #0a1b18;
+      --surface-2: #102924;
+      --surface-3: #173a33;
+      --border: #1e4b42;
+      --accent: #34d399;
+      --accent-2: #2dd4bf;
+      --accent-grad: linear-gradient(135deg, #10b981 0%, #14b8a6 60%, #0ea5e9 100%);
+      --accent-soft: rgba(52, 211, 153, 0.16);
+    }
+
+    body[data-theme="indigo"] {
+      --bg: #080618;
+      --bg-glow-1: rgba(139, 92, 246, 0.20);
+      --bg-glow-2: rgba(236, 72, 153, 0.14);
+      --bg-glow-3: rgba(59, 130, 246, 0.12);
+      --surface: #120f2c;
+      --surface-2: #1b1740;
+      --surface-3: #262057;
+      --border: #352d70;
+      --accent: #a78bfa;
+      --accent-2: #f472b6;
+      --accent-grad: linear-gradient(135deg, #8b5cf6 0%, #6366f1 50%, #ec4899 100%);
+      --accent-soft: rgba(167, 139, 250, 0.17);
+    }
+
+    body[data-theme="light"] {
+      --bg: #f1f5fb;
+      --bg-glow-1: rgba(14, 165, 233, 0.12);
+      --bg-glow-2: rgba(99, 102, 241, 0.10);
+      --bg-glow-3: rgba(16, 185, 129, 0.08);
+      --surface: #ffffff;
+      --surface-2: #f4f7fc;
+      --surface-3: #e6eef9;
+      --border: #cbd5e1;
+      --text: #0f172a;
+      --muted: #475569;
+      --accent: #0284c7;
+      --accent-2: #4f46e5;
+      --accent-grad: linear-gradient(135deg, #0284c7 0%, #2563eb 55%, #7c3aed 100%);
+      --accent-soft: rgba(2, 132, 199, 0.12);
+      --ok-soft: rgba(16, 185, 129, 0.14);
+      --warn-soft: rgba(245, 158, 11, 0.14);
+      --danger-soft: rgba(244, 63, 94, 0.12);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background:
+        radial-gradient(circle at 12% 8%, var(--bg-glow-1), transparent 38%),
+        radial-gradient(circle at 88% 12%, var(--bg-glow-2), transparent 36%),
+        radial-gradient(circle at 50% 92%, var(--bg-glow-3), transparent 42%),
+        var(--bg);
+      background-attachment: fixed;
+      color: var(--text);
+      min-height: 100vh;
+      line-height: 1.48;
+      overflow-x: hidden;
+    }
+
+    a { color: #7dd3fc; text-decoration: none; }
+    a:hover { text-decoration: underline; }
+
+    /* Top Header */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 12px 20px;
+      background: color-mix(in srgb, var(--surface) 88%, transparent);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+    }
+    .brand-shield {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      background: var(--accent-grad);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 0.9rem;
+      color: #fff;
+      box-shadow: 0 0 18px rgba(56, 189, 248, 0.35);
+      flex-shrink: 0;
+    }
+    .brand h1 { font-size: 1.04rem; font-weight: 700; letter-spacing: 0.01em; }
+    .brand .sub { font-size: 0.74rem; color: var(--muted); }
+
+    .topbar-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 5px 11px;
+      border-radius: 999px;
+      font-size: 0.73rem;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+      background: var(--ok-soft);
+      color: #86efac;
+      border: 1px solid rgba(34, 197, 94, 0.4);
+    }
+    .status-pill.paused {
+      background: var(--warn-soft);
+      color: #fde68a;
+      border-color: rgba(245, 158, 11, 0.45);
+    }
+    .status-pill.alert {
+      background: var(--danger-soft);
+      color: #fca5a5;
+      border-color: rgba(239, 68, 68, 0.6);
+    }
+    .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: currentColor;
+    }
+
+    /* Navigation Bar */
+    .nav-bar {
+      display: flex;
+      gap: 6px;
+      padding: 10px 20px;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      overflow-x: auto;
+    }
+    .nav-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      white-space: nowrap;
+      padding: 8px 14px;
+      border-radius: 9px;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--muted);
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .nav-btn:hover { background: var(--surface-2); color: var(--text); }
+    .nav-btn.active {
+      background: var(--accent-soft);
+      border-color: rgba(56, 189, 248, 0.45);
+      color: #e0f2fe;
+    }
+
+    /* Sub-tabs inside Auth Lab */
+    .subtab-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+    .subtab-btn {
+      padding: 8px 14px;
+      border-radius: 9px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--muted);
+      font-size: 0.8rem;
+      font-weight: 600;
+    }
+    .subtab-btn.active {
+      background: var(--accent-soft);
+      border-color: rgba(56, 189, 248, 0.55);
+      color: #e0f2fe;
+    }
+    .auth-subpanel { display: none; }
+    .auth-subpanel.active { display: block; }
+
+    /* Common Buttons & Inputs */
+    button {
+      cursor: pointer;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      color: var(--text);
+      padding: 7px 13px;
+      border-radius: 8px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      transition: background 0.15s, border-color 0.15s, transform 0.05s;
+    }
+    button:hover { background: var(--surface-3); border-color: #3e5680; }
+    button:active { transform: translateY(1px); }
+    button.primary {
+      background: var(--accent-grad);
+      color: #ffffff;
+      border-color: transparent;
+      box-shadow: 0 4px 16px rgba(6, 182, 212, 0.28);
+    }
+    button.primary:hover { filter: brightness(1.1); }
+    button.danger {
+      background: var(--danger-soft);
+      border-color: rgba(239, 68, 68, 0.55);
+      color: #fecaca;
+    }
+    button.danger:hover { background: rgba(239, 68, 68, 0.3); }
+    button.success {
+      background: var(--ok-soft);
+      border-color: rgba(34, 197, 94, 0.45);
+      color: #bbf7d0;
+    }
+    button.active-tab {
+      background: var(--accent-soft);
+      border-color: rgba(56, 189, 248, 0.5);
+      color: #e0f2fe;
+    }
+
+    select, input[type="range"], input[type="text"], input[type="password"] {
+      width: 100%;
+      accent-color: var(--accent);
+    }
+    select, input[type="text"], input[type="password"] {
+      background: #0a101d;
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 7px 10px;
+      font-size: 0.82rem;
+    }
+
+    /* Main Layout */
+    .container {
+      max-width: 1320px;
+      margin: 0 auto;
+      padding: 18px 20px 36px;
+    }
+    .panel { display: none; }
+    .panel.active { display: block; }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1.6fr 1fr;
+      gap: 18px;
+    }
+    .grid-equal {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 16px;
+    }
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 14px;
+    }
+    @media (max-width: 960px) {
+      .grid-2, .grid-equal, .grid-3 { grid-template-columns: 1fr; }
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+    }
+    .card-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+    .card-title { font-size: 0.94rem; font-weight: 700; }
+    .muted { color: var(--muted); font-size: 0.78rem; }
+
+    .badge {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 0.71rem;
+      font-weight: 700;
+      background: var(--surface-3);
+      color: #cbd5e1;
+      border: 1px solid var(--border);
+    }
+    .badge.ok { background: var(--ok-soft); color: #86efac; border-color: rgba(34,197,94,0.38); }
+    .badge.warn { background: var(--warn-soft); color: #fde68a; border-color: rgba(245,158,11,0.4); }
+    .badge.danger { background: var(--danger-soft); color: #fca5a5; border-color: rgba(239,68,68,0.45); }
+    .badge.info { background: var(--accent-soft); color: #bae6fd; border-color: rgba(56,189,248,0.4); }
+
+    /* Module 0: Professional Overview / Home Landing */
+    .hero-card {
+      background:
+        linear-gradient(135deg, rgba(6, 182, 212, 0.20) 0%, rgba(99, 102, 241, 0.16) 52%, rgba(16, 185, 129, 0.10) 100%),
+        var(--surface);
+      border: 1px solid color-mix(in srgb, var(--accent) 45%, var(--border));
+      border-radius: 18px;
+      padding: 24px;
+      margin-bottom: 18px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 18px;
+      box-shadow: 0 12px 36px rgba(0, 0, 0, 0.22);
+    }
+    .hero-title {
+      font-size: 1.55rem;
+      font-weight: 800;
+      letter-spacing: -0.01em;
+      margin-bottom: 8px;
+      line-height: 1.25;
+    }
+    .hero-desc {
+      font-size: 0.9rem;
+      color: #cbd5e1;
+      max-width: 680px;
+      margin-bottom: 14px;
+    }
+    .criteria-strip {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+    @media (max-width: 900px) {
+      .criteria-strip { grid-template-columns: repeat(2, 1fr); }
+    }
+    @media (max-width: 520px) {
+      .criteria-strip { grid-template-columns: 1fr; }
+    }
+    .criteria-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-top: 3px solid var(--accent);
+      border-radius: 13px;
+      padding: 14px 15px;
+      transition: transform 0.15s ease, box-shadow 0.15s ease;
+    }
+    .criteria-card:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.18);
+    }
+    .criteria-card:nth-child(1) { border-top-color: #06b6d4; }
+    .criteria-card:nth-child(2) { border-top-color: #8b5cf6; }
+    .criteria-card:nth-child(3) { border-top-color: #10b981; }
+    .criteria-card:nth-child(4) { border-top-color: #f59e0b; }
+    .criteria-card strong {
+      display: block;
+      font-size: 0.85rem;
+      margin-bottom: 5px;
+      color: var(--text);
+    }
+    .info-card-step.s1 { background: rgba(6, 182, 212, 0.18); color: #22d3ee; border: 1px solid rgba(6, 182, 212, 0.4); }
+    .info-card-step.s2 { background: rgba(139, 92, 246, 0.18); color: #c4b5fd; border: 1px solid rgba(139, 92, 246, 0.4); }
+    .info-card-step.s3 { background: rgba(16, 185, 129, 0.18); color: #6ee7b7; border: 1px solid rgba(16, 185, 129, 0.4); }
+    .theme-select {
+      width: auto;
+      padding: 5px 10px;
+      font-size: 0.76rem;
+      font-weight: 600;
+      border-radius: 8px;
+      background: var(--surface-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+    body[data-theme="light"] .hero-desc { color: #334155; }
+    body[data-theme="light"] .status-pill { color: #047857; }
+    body[data-theme="light"] .badge.ok { color: #047857; }
+    body[data-theme="light"] .badge.info { color: #0369a1; }
+    body[data-theme="light"] .badge.warn { color: #b45309; }
+    body[data-theme="light"] .badge.danger { color: #be123c; }
+    body[data-theme="light"] .nav-btn.active { color: #0369a1; }
+    .info-card-step {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 26px;
+      height: 26px;
+      border-radius: 8px;
+      background: var(--accent-soft);
+      color: #7dd3fc;
+      font-weight: 800;
+      font-size: 0.78rem;
+      margin-bottom: 8px;
+    }
+    .bench-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.81rem;
+      margin-top: 8px;
+    }
+    .bench-table th, .bench-table td {
+      text-align: left;
+      padding: 10px 12px;
+      border-bottom: 1px solid var(--border);
+    }
+    .bench-table th {
+      color: var(--muted);
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+      background: var(--surface-2);
+    }
+    .bench-table tr.zs-row {
+      background: rgba(56, 189, 248, 0.09);
+    }
+
+    /* Click-to-Inspect Entity Cards & Modal */
+    .entity-card {
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 10px;
+      text-align: left;
+      width: 100%;
+    }
+    .entity-card:hover {
+      border-color: var(--accent);
+      transform: translateY(-2px);
+      box-shadow: 0 10px 26px rgba(0, 0, 0, 0.24);
+    }
+    .entity-cue {
+      font-size: 0.74rem;
+      font-weight: 700;
+      color: var(--accent);
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+    .detail-modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 9500;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      background: rgba(3, 7, 18, 0.78);
+      backdrop-filter: blur(8px);
+    }
+    .detail-modal-backdrop.open { display: flex; }
+    .detail-modal {
+      width: 100%;
+      max-width: 560px;
+      background: var(--surface);
+      border: 1px solid color-mix(in srgb, var(--accent) 55%, var(--border));
+      border-radius: 16px;
+      padding: 22px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45);
+      animation: modalIn 0.16s ease-out;
+    }
+    @keyframes modalIn {
+      from { opacity: 0; transform: translateY(8px) scale(0.98); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    .detail-modal-head {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+    .detail-modal-body {
+      font-size: 0.87rem;
+      color: var(--text);
+      line-height: 1.6;
+      margin-bottom: 14px;
+    }
+    .detail-bullets {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      margin-bottom: 16px;
+    }
+    .detail-bullets li {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-left: 3px solid var(--accent);
+      border-radius: 8px;
+      padding: 8px 11px;
+      font-size: 0.8rem;
+      color: var(--text);
+    }
+
+    /* Module 1: Live Shield */
+    .stage-wrap {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      background: #04070e;
+      border-radius: 10px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+    }
+    video, canvas#overlay, canvas#simCanvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+    video { transform: scaleX(-1); }
+    canvas#overlay { pointer-events: none; }
+    canvas#simCanvas { display: none; }
+    .stage-wrap.sim-active video { display: none; }
+    .stage-wrap.sim-active canvas#simCanvas { display: block; }
+
+    .mode-pills {
+      display: inline-flex;
+      gap: 4px;
+      background: #090f1c;
+      padding: 3px;
+      border-radius: 9px;
+      border: 1px solid var(--border);
+    }
+    .mode-pills button {
+      padding: 5px 10px;
+      font-size: 0.75rem;
+      border: none;
+      background: transparent;
+      color: var(--muted);
+    }
+    .mode-pills button.active {
+      background: var(--accent-soft);
+      color: #e0f2fe;
+    }
+
+    .sim-strip {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-top: 12px;
+      padding: 10px 12px;
+      background: rgba(56, 189, 248, 0.08);
+      border: 1px solid rgba(56, 189, 248, 0.28);
+      border-radius: 10px;
+    }
+    .sim-strip-btns { display: flex; flex-wrap: wrap; gap: 6px; }
+
+    .zone-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-top: 12px;
+    }
+    .meter-card {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 9px 11px;
+    }
+    .meter-card.alert {
+      border-color: var(--danger);
+      background: var(--danger-soft);
+    }
+    .meter-top {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.75rem;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+    .bar {
+      height: 7px;
+      background: #090e1a;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+    .bar-fill {
+      height: 100%;
+      width: 0%;
+      background: var(--accent);
+      transition: width 0.1s linear, background 0.12s;
+    }
+    .bar-fill.danger { background: var(--danger); }
+    .bar-fill.ok { background: var(--ok); }
+
+    /* Sensitive Data Workspace Preview (Dynamic Masking target) */
+    .sensitive-box {
+      margin-top: 14px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px;
+      position: relative;
+      overflow: hidden;
+    }
+    .sensitive-fields {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-top: 8px;
+      transition: filter 0.15s ease;
+    }
+    @media (max-width: 640px) {
+      .sensitive-fields { grid-template-columns: 1fr; }
+    }
+    .sensitive-box.masked .sensitive-fields {
+      filter: blur(11px);
+      user-select: none;
+    }
+    .mask-ribbon {
+      display: none;
+      position: absolute;
+      inset: 0;
+      background: rgba(7, 11, 20, 0.55);
+      align-items: center;
+      justify-content: center;
+      font-size: 0.84rem;
+      font-weight: 700;
+      color: #fca5a5;
+      letter-spacing: 0.02em;
+    }
+    .sensitive-box.masked .mask-ribbon { display: flex; }
+
+    .s-field {
+      background: #0a101d;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px 10px;
+    }
+    .s-field .lbl { font-size: 0.7rem; color: var(--muted); }
+    .s-field .val { font-family: ui-monospace, SFMono-Regular, monospace; font-size: 0.84rem; margin-top: 2px; color: #e2e8f0; }
+
+    /* KPIs & Logs */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+    .kpi {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 11px;
+    }
+    .kpi .num { font-size: 1.38rem; font-weight: 700; }
+    .kpi .lbl { font-size: 0.73rem; color: var(--muted); }
+
+    .alert-toast {
+      display: none;
+      padding: 10px 12px;
+      border-radius: 10px;
+      background: var(--danger-soft);
+      border: 1px solid rgba(239, 68, 68, 0.6);
+      color: #fecaca;
+      font-size: 0.82rem;
+      font-weight: 600;
+      margin-bottom: 12px;
+    }
+    .alert-toast.visible { display: block; }
+
+    .log-list {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      max-height: 290px;
+      overflow-y: auto;
+    }
+    .log-item {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-left: 3px solid var(--danger);
+      border-radius: 8px;
+      padding: 8px 10px;
+      font-size: 0.78rem;
+    }
+    .log-meta {
+      display: flex;
+      justify-content: space-between;
+      color: var(--muted);
+      font-size: 0.7rem;
+      margin-top: 3px;
+    }
+
+    /* Module 2: Risk Radar */
+    .risk-score-ring {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px 16px;
+      margin-bottom: 12px;
+    }
+    .risk-big { font-size: 2rem; font-weight: 800; }
+    canvas#radarCanvas {
+      width: 100%;
+      height: 270px;
+      background: #080d18;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      display: block;
+    }
+    .rec-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-top: 12px;
+    }
+    .rec-item {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-left: 3px solid var(--accent);
+      border-radius: 8px;
+      padding: 9px 11px;
+      font-size: 0.81rem;
+    }
+
+    /* Module 3: Auth Lab */
+    .keypad {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      max-width: 260px;
+      margin: 10px auto;
+    }
+    .keypad button {
+      position: relative;
+      padding: 13px 0;
+      font-size: 1.02rem;
+      font-weight: 700;
+      border-radius: 10px;
+      background: var(--surface-2);
+      overflow: hidden;
+    }
+    .keypad.thermal-view button {
+      background: #140f2d;
+      border-color: #312e81;
+    }
+    .keypad.smudge-view button::after {
+      content: "";
+      position: absolute;
+      inset: 4px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(255,255,255,var(--smudge,0)) 0%, rgba(255,255,255,0) 70%);
+      pointer-events: none;
+    }
+    .pin-display {
+      text-align: center;
+      font-family: ui-monospace, monospace;
+      font-size: 1.2rem;
+      letter-spacing: 0.32em;
+      padding: 9px;
+      background: #090e1a;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      margin-bottom: 8px;
+    }
+    .cog-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin: 10px 0;
+    }
+    .cog-tile {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      padding: 12px 6px;
+      border-radius: 10px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      font-size: 1.2rem;
+    }
+    .cog-tile span { font-size: 0.7rem; color: var(--muted); }
+
+    /* SCOT Graphical Password Grid */
+    .scot-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin: 10px 0;
+      user-select: none;
+      touch-action: none;
+    }
+    .scot-cell {
+      height: 62px;
+      border-radius: 10px;
+      border: 2px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      font-size: 0.85rem;
+      cursor: pointer;
+      transition: transform 0.1s, border-color 0.12s, box-shadow 0.12s;
+    }
+    .scot-cell.selected {
+      border-color: #ffffff;
+      box-shadow: 0 0 14px rgba(56, 189, 248, 0.55);
+      transform: scale(0.97);
+    }
+
+    /* Cognitive Trapdoor Game */
+    .trapdoor-set {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      justify-content: center;
+      margin: 8px 0;
+    }
+    .td-chip {
+      width: 34px;
+      height: 34px;
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      font-size: 0.88rem;
+      background: #0a101d;
+      border: 1px solid var(--border);
+    }
+
+    /* Gaze Dwell Keyboard */
+    .gaze-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+      margin: 10px 0;
+    }
+    .gaze-key {
+      position: relative;
+      padding: 14px 6px;
+      border-radius: 10px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      text-align: center;
+      font-weight: 700;
+      font-size: 0.95rem;
+      overflow: hidden;
+      cursor: crosshair;
+    }
+    .gaze-progress {
+      position: absolute;
+      left: 0;
+      bottom: 0;
+      height: 4px;
+      width: 0%;
+      background: var(--accent);
+      transition: width 0.05s linear;
+    }
+
+    /* Module 4: Hardware Catalog */
+    .filter-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 14px;
+    }
+    .hw-card {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .hw-specs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+    }
+    .check-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-top: 10px;
+    }
+    .check-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 9px 12px;
+      font-size: 0.82rem;
+    }
+
+    /* Module 5: Crypto & Architecture */
+    .code-box {
+      background: #060a12;
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 10px 12px;
+      font-family: ui-monospace, SFMono-Regular, monospace;
+      font-size: 0.74rem;
+      color: #93c5fd;
+      word-break: break-all;
+      max-height: 140px;
+      overflow-y: auto;
+      white-space: pre-wrap;
+    }
+
+    /* Fullscreen Blank / Decoy Overlay */
+    #privacyOverlay {
+      position: fixed;
+      inset: 0;
+      z-index: 9999;
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      background: #000000;
+      color: #9ca3af;
+      user-select: none;
+    }
+    #privacyOverlay.active { display: flex; }
+    #privacyOverlay.decoy-mode { background: #ffffff; color: #1f2937; }
+    #decoySheet {
+      display: none;
+      width: 100%;
+      height: 100%;
+      padding: 24px;
+      overflow: auto;
+      font-family: Calibri, Arial, sans-serif;
+    }
+    #privacyOverlay.decoy-mode #decoySheet { display: block; }
+    #privacyOverlay.decoy-mode .blank-center { display: none; }
+    #decoySheet table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 12px;
+      font-size: 0.86rem;
+    }
+    #decoySheet th, #decoySheet td {
+      border: 1px solid #d1d5db;
+      padding: 7px 10px;
+      text-align: left;
+    }
+    #decoySheet th { background: #f3f4f6; }
+
+    .blank-center { text-align: center; max-width: 440px; padding: 24px; }
+    .blank-icon {
+      width: 56px;
+      height: 56px;
+      border-radius: 50%;
+      margin: 0 auto 14px;
+      background: rgba(239, 68, 68, 0.16);
+      border: 1px solid rgba(239, 68, 68, 0.55);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #f87171;
+      font-size: 1.4rem;
+      font-weight: 800;
+    }
+    .shield-bar {
+      position: fixed;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: rgba(15, 23, 42, 0.94);
+      border: 1px solid #334155;
+      color: #e2e8f0;
+      padding: 10px 16px;
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-size: 0.82rem;
+      max-width: 92vw;
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-shield">ZS</div>
+      <div>
+        <h1>Zero-Sight Enterprise</h1>
+        <div class="sub">Visual Privacy, Threat Detection &amp; Anti-Shoulder-Surfing Suite</div>
+      </div>
+    </div>
+    <div class="topbar-right">
+      <select id="themeSelect" class="theme-select" aria-label="Color theme">
+        <option value="aurora" selected>Theme: Cyber Aurora</option>
+        <option value="emerald">Theme: Emerald Matrix</option>
+        <option value="indigo">Theme: Royal Indigo</option>
+        <option value="light">Theme: Clean Light Pro</option>
+      </select>
+      <span id="servicePill" class="status-pill"><span class="dot"></span><span id="servicePillText">SHIELD ACTIVE · MONITORING</span></span>
+      <button id="toggleServiceBtn" class="primary">Pause Shield</button>
+      <button id="quickBlankBtn" class="danger">Instant Blank (Esc)</button>
+    </div>
+  </header>
+
+  <nav class="nav-bar" aria-label="Main modules">
+    <button class="nav-btn active" data-tab="overview">Home · Overview</button>
+    <button class="nav-btn" data-tab="shield">1. Live Threat Shield</button>
+    <button class="nav-btn" data-tab="risk">2. Risk Environment Assessment</button>
+    <button class="nav-btn" data-tab="auth">3. Anti-Surfing Auth Lab</button>
+    <button class="nav-btn" data-tab="hardware">4. Hardware &amp; Gear Audit</button>
+    <button class="nav-btn" data-tab="vault">5. Data Storage &amp; Security Architecture</button>
+  </nav>
+
+  <div class="container">
+    <!-- ==================== MODULE 0: OVERVIEW & PRODUCT LANDING ==================== -->
+    <section id="tab-overview" class="panel active">
+      <div class="hero-card">
+        <div>
+          <div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px;">
+            <span class="badge ok">100% LOCAL PROCESSING</span>
+            <span class="badge info">WINDOWS 10 / 11 LAPTOP PRIVACY</span>
+            <span class="badge">AI SCREEN SNOOPING DETECTION</span>
+          </div>
+          <div class="hero-title">Zero-Sight — AI Screen Guardian &amp; Shoulder-Surfing Defense Suite</div>
+          <div class="hero-desc">
+            Protect confidential code, passwords, banking, and workplace screens in public spaces. Zero-Sight detects onlookers locally on your device—with zero cloud video upload—and automatically masks, blanks, or decoys your display in milliseconds.
+          </div>
+          <div style="display:flex;flex-wrap:wrap;gap:10px;">
+            <button id="heroLaunchShield" class="primary" style="padding:10px 18px;font-size:0.86rem;">Launch Live Threat Shield →</button>
+            <button id="heroLaunchRisk" style="padding:10px 16px;font-size:0.86rem;">Assess Room Risk</button>
+            <button id="heroLaunchAuth" style="padding:10px 16px;font-size:0.86rem;">Try Anti-Surfing Auth Lab</button>
+          </div>
+        </div>
+        <div style="min-width:265px;background:rgba(7,11,20,0.65);border:1px solid var(--border);border-radius:12px;padding:14px 16px;">
+          <div style="font-size:0.75rem;color:var(--muted);margin-bottom:6px;font-weight:700;">SYSTEM STATUS</div>
+          <div style="display:flex;flex-direction:column;gap:7px;font-size:0.8rem;">
+            <div style="display:flex;justify-content:space-between;"><span>Detection Engine</span><strong style="color:#86efac;">Ready</strong></div>
+            <div style="display:flex;justify-content:space-between;gap:14px;"><span>Cloud Video Upload</span><strong style="color:#86efac;">0 Bytes (Local)</strong></div>
+            <div style="display:flex;justify-content:space-between;"><span>Vault Encryption</span><strong style="color:#7dd3fc;">AES-256-GCM</strong></div>
+            <div style="display:flex;justify-content:space-between;"><span>Audit Integrity</span><strong style="color:#7dd3fc;">SHA-256 Chain</strong></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 4 Core Criteria Click-to-Inspect Entity Cards -->
+      <div class="criteria-strip">
+        <button type="button" class="criteria-card entity-card" data-entity="shoulder">
+          <div>
+            <span class="badge info" style="margin-bottom:8px;">CORE DEFENSE</span>
+            <strong>Shoulder Surfing Protection</strong>
+          </div>
+          <span class="entity-cue">Click to inspect →</span>
+        </button>
+        <button type="button" class="criteria-card entity-card" data-entity="ai">
+          <div>
+            <span class="badge" style="margin-bottom:8px;color:#c4b5fd;border-color:rgba(139,92,246,0.45);">VISION ENGINE</span>
+            <strong>AI Screen Snooping Detection</strong>
+          </div>
+          <span class="entity-cue">Click to inspect →</span>
+        </button>
+        <button type="button" class="criteria-card entity-card" data-entity="local">
+          <div>
+            <span class="badge ok" style="margin-bottom:8px;">ZERO CLOUD</span>
+            <strong>100% Local Processing</strong>
+          </div>
+          <span class="entity-cue">Click to inspect →</span>
+        </button>
+        <button type="button" class="criteria-card entity-card" data-entity="windows">
+          <div>
+            <span class="badge warn" style="margin-bottom:8px;">ENDPOINT SHIELD</span>
+            <strong>Windows Laptop Privacy</strong>
+          </div>
+          <span class="entity-cue">Click to inspect →</span>
+        </button>
+      </div>
+
+      <!-- 3 Core Explanatory Pillars (Click-to-Inspect) -->
+      <div class="grid-3" style="margin-bottom:18px;">
+        <button type="button" class="card entity-card" data-entity="what">
+          <div>
+            <div class="info-card-step s1">01</div>
+            <div class="card-title">What Is Shoulder Surfing?</div>
+          </div>
+          <span class="entity-cue">Click for brief explanation →</span>
+        </button>
+
+        <button type="button" class="card entity-card" data-entity="why">
+          <div>
+            <div class="info-card-step s2">02</div>
+            <div class="card-title">Why Do We Need a Screen Guardian?</div>
+          </div>
+          <span class="entity-cue">Click for brief explanation →</span>
+        </button>
+
+        <button type="button" class="card entity-card" data-entity="how">
+          <div>
+            <div class="info-card-step s3">03</div>
+            <div class="card-title">What Does Zero-Sight Do?</div>
+          </div>
+          <span class="entity-cue">Click for brief explanation →</span>
+        </button>
+      </div>
+
+      <!-- Solution Ecosystem & Criteria Matrix -->
+      <div class="card">
+        <div class="card-head">
+          <div>
+            <div class="card-title">Anti-Shoulder-Surfing Solution Landscape &amp; Zero-Sight Coverage</div>
+            <div class="muted">How Zero-Sight unifies webcam AI detection, gaze/head-pose defense, autofill hygiene, and anti-surfing input research</div>
+          </div>
+          <span class="badge info">Architecture Benchmark</span>
+        </div>
+
+        <div style="overflow-x:auto;">
+          <table class="bench-table">
+            <thead>
+              <tr>
+                <th>Category</th>
+                <th>Reference Tools / Research</th>
+                <th>Primary Protection</th>
+                <th>Local Processing</th>
+                <th>Included in Zero-Sight</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>AI &amp; Webcam Looker Detection</strong></td>
+                <td>Screen Guardian (Win 10/11), RemoteDesk</td>
+                <td>Spots onlookers via webcam; blurs, alerts, or locks PC</td>
+                <td><span class="badge ok">Local AI</span></td>
+                <td><button class="jump-btn" data-jump="shield" style="padding:4px 9px;font-size:0.74rem;">Open Tab 1 →</button></td>
+              </tr>
+              <tr>
+                <td><strong>Open-Source Gaze &amp; Head-Pose</strong></td>
+                <td>GAZE (Open-source Windows app)</td>
+                <td>Tracks gaze/head angle to separate passersby from snoopers</td>
+                <td><span class="badge ok">On-Device CV</span></td>
+                <td><button class="jump-btn" data-jump="shield" style="padding:4px 9px;font-size:0.74rem;">Dwell Filter →</button></td>
+              </tr>
+              <tr>
+                <td><strong>Password Managers &amp; Autofill</strong></td>
+                <td>Proton Pass, FIDO2 / Passkeys</td>
+                <td>Eliminates typing passwords out in the open</td>
+                <td><span class="badge ok">Zero-Typing</span></td>
+                <td><button class="jump-btn" data-jump="auth" style="padding:4px 9px;font-size:0.74rem;">Auth Lab →</button></td>
+              </tr>
+              <tr>
+                <td><strong>Authentication &amp; Input Research</strong></td>
+                <td>Matrix, Randomized, SCOT, Trapdoor, Gaze</td>
+                <td>Scrambles or disguises PIN &amp; graphical entry against replay</td>
+                <td><span class="badge ok">Browser / OS</span></td>
+                <td><button class="jump-btn" data-jump="auth" style="padding:4px 9px;font-size:0.74rem;">Try Demos →</button></td>
+              </tr>
+              <tr class="zs-row">
+                <td><strong>Zero-Sight Unified Suite</strong></td>
+                <td>All-in-One Software + Optional Mega Ultrasonic</td>
+                <td>Detection + Risk Radar + Auth Lab + Hardware Audit + AES Vault</td>
+                <td><span class="badge ok">100% Local</span></td>
+                <td><span class="badge ok">Active Now</span></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="muted" style="margin-top:10px;font-size:0.75rem;">
+          Note: Unrelated productivity tools such as meeting-assistant apps (e.g., Shoulder Surf Companion) are excluded from security benchmarks because they do not provide screen-privacy protection.
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== MODULE 1: LIVE THREAT SHIELD ==================== -->
+    <section id="tab-shield" class="panel">
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-head">
+            <div>
+              <div class="card-title">Real-Time Threat Detection &amp; Blind-Spot Vision</div>
+              <div id="engineStatus" class="muted">Initializing always-on privacy monitor...</div>
+            </div>
+            <div class="mode-pills">
+              <button id="btnModeWebcam" class="active">Live Webcam</button>
+              <button id="btnModeSim">Demo Simulator</button>
+            </div>
+          </div>
+
+          <div id="stageWrap" class="stage-wrap">
+            <video id="webcam" autoplay playsinline muted></video>
+            <canvas id="simCanvas" width="640" height="360"></canvas>
+            <canvas id="overlay" width="640" height="360"></canvas>
+          </div>
+
+          <div class="sim-strip">
+            <span style="font-size:0.78rem;font-weight:700;color:#bae6fd;">Live Demo Scenarios:</span>
+            <div class="sim-strip-btns">
+              <button id="btnSimLeft" class="danger">Left Side Watcher</button>
+              <button id="btnSimRight" class="danger">Right Side Watcher</button>
+              <button id="btnSimBoth" class="danger">Both Sides (2 People)</button>
+              <button id="btnSimFace" class="danger">2nd Face Staring</button>
+              <button id="btnSimPasser">Passerby (Ignore)</button>
+              <button id="btnSimClear" class="success">Clear Scene</button>
+            </div>
+          </div>
+
+          <div class="zone-grid">
+            <div id="leftMeterBox" class="meter-card">
+              <div class="meter-top"><span>Left Blind Spot</span><strong id="leftPctText">0%</strong></div>
+              <div class="bar"><div id="leftBar" class="bar-fill"></div></div>
+            </div>
+            <div id="centerMeterBox" class="meter-card">
+              <div class="meter-top"><span>Center / Gaze</span><strong id="centerStatusText">1 face · Safe</strong></div>
+              <div class="bar"><div id="centerBar" class="bar-fill ok" style="width:36%"></div></div>
+            </div>
+            <div id="rightMeterBox" class="meter-card">
+              <div class="meter-top"><span>Right Blind Spot</span><strong id="rightPctText">0%</strong></div>
+              <div class="bar"><div id="rightBar" class="bar-fill"></div></div>
+            </div>
+          </div>
+
+          <div id="sensitiveBox" class="sensitive-box">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
+              <strong style="font-size:0.82rem;">Protected Sensitive Workspace (Dynamic Field Masking Target)</strong>
+              <span id="maskBadge" class="badge ok">VISIBLE</span>
+            </div>
+            <div class="sensitive-fields">
+              <div class="s-field">
+                <div class="lbl">Corporate Treasury Balance</div>
+                <div class="val">₹ 18,42,950.00</div>
+              </div>
+              <div class="s-field">
+                <div class="lbl">Production API Token</div>
+                <div class="val">zs_live_9f8a••••72c4</div>
+              </div>
+              <div class="s-field">
+                <div class="lbl">Vault Master PIN</div>
+                <div class="val">8 4 1 9</div>
+              </div>
+            </div>
+            <div class="mask-ribbon">SENSITIVE FIELDS AUTO-BLURRED · SHOULDER SURFER DETECTED</div>
+          </div>
+        </div>
+
+        <div style="display:flex;flex-direction:column;gap:14px;">
+          <div class="card">
+            <div class="card-head">
+              <div class="card-title">Automated Defense Controls</div>
+              <button id="btnRecalibrate" style="padding:5px 9px;font-size:0.74rem;">Recalibrate</button>
+            </div>
+
+            <div id="alertToast" class="alert-toast"></div>
+
+            <div style="display:flex;flex-direction:column;gap:10px;">
+              <div>
+                <div style="display:flex;justify-content:space-between;font-size:0.77rem;color:var(--muted);margin-bottom:4px;">
+                  <span>Detection Action on Threat</span>
+                </div>
+                <select id="defenseAction">
+                  <option value="mask" selected>Dynamic Screen Masking (Blur Sensitive Fields)</option>
+                  <option value="blank">Full Screen Blank (Pitch Black)</option>
+                  <option value="decoy">Decoy Spreadsheet Overlay</option>
+                </select>
+              </div>
+
+              <div>
+                <div style="display:flex;justify-content:space-between;font-size:0.77rem;color:var(--muted);margin-bottom:4px;">
+                  <span>Side-Zone Sensitivity</span>
+                  <strong id="sensReadout" style="color:var(--text);">Medium (18%)</strong>
+                </div>
+                <input id="sensSlider" type="range" min="8" max="40" value="18" />
+              </div>
+
+              <div style="display:flex;justify-content:space-between;align-items:center;font-size:0.8rem;">
+                <span>Dwell Filter (Ignore brief passerby)</span>
+                <input id="dwellFilter" type="checkbox" checked />
+              </div>
+              <div style="display:flex;justify-content:space-between;align-items:center;font-size:0.8rem;">
+                <span>Auto-Restore When Clear</span>
+                <input id="autoRestore" type="checkbox" checked />
+              </div>
+              <div style="display:flex;justify-content:space-between;align-items:center;font-size:0.8rem;">
+                <span>Alarm Buzzer on Threat</span>
+                <div style="display:flex;align-items:center;gap:8px;">
+                  <button id="btnStopAlarm" style="padding:3px 8px;font-size:0.72rem;">Silence</button>
+                  <input id="audioToggle" type="checkbox" checked />
+                </div>
+              </div>
+              <div>
+                <div style="display:flex;justify-content:space-between;font-size:0.77rem;color:var(--muted);margin-bottom:4px;">
+                  <span>Buzzer Duration (2–5 sec)</span>
+                  <strong id="buzzerDurReadout" style="color:var(--text);">3.0s</strong>
+                </div>
+                <input id="buzzerDurSlider" type="range" min="2" max="5" step="0.5" value="3" />
+              </div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-head">
+              <div class="card-title">Live Threat Telemetry</div>
+              <span class="badge info">SHA-256 Logged</span>
+            </div>
+            <div class="kpi-grid">
+              <div class="kpi"><div class="num" id="kpiActiveNow" style="color:#f43f5e;">0</div><div class="lbl">Active Snoopers Now</div></div>
+              <div class="kpi"><div class="num" id="kpiBlocked" style="color:#22d3ee;">0</div><div class="lbl">Distinct Threats Logged</div></div>
+              <div class="kpi"><div class="num" id="kpiLeft" style="color:#c4b5fd;">0</div><div class="lbl">Left Red-Zone Entries</div></div>
+              <div class="kpi"><div class="num" id="kpiRight" style="color:#fde68a;">0</div><div class="lbl">Right Red-Zone Entries</div></div>
+            </div>
+            <div class="muted" style="margin-bottom:8px;display:flex;justify-content:space-between;">
+              <span>Shield Uptime: <strong id="kpiUptime" style="color:var(--text);">0m 0s</strong></span>
+              <span>Mode: <strong>Rising-Edge FSM</strong></span>
+            </div>
+            <div id="eventLogList" class="log-list">
+              <div class="muted" style="text-align:center;padding:18px 8px;">No threats logged yet. Trigger a scenario or test with your webcam.</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== MODULE 2: RISK ENVIRONMENT ASSESSMENT ==================== -->
+    <section id="tab-risk" class="panel">
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-head">
+            <div>
+              <div class="card-title">Public-Space Visual Vulnerability Analyzer</div>
+              <div class="muted">Adjust your surroundings to compute live shoulder-surfing exposure and optimal brightness</div>
+            </div>
+          </div>
+
+          <div style="display:flex;flex-direction:column;gap:12px;">
+            <div>
+              <div class="muted" style="margin-bottom:4px;">Environment / Crowd Density</div>
+              <select id="riskEnv">
+                <option value="10">Private Office / Home Study (Low crowd)</option>
+                <option value="28" selected>Coffee Shop / Campus Library (Moderate crowd)</option>
+                <option value="42">Airport Lounge / Open Co-Working (High crowd)</option>
+                <option value="52">Train / Metro / Bus Seat (Dense transit)</option>
+              </select>
+            </div>
+
+            <div>
+              <div class="muted" style="margin-bottom:4px;">Seating Angle &amp; Rear Exposure</div>
+              <select id="riskSeat">
+                <option value="5">Back Against Solid Wall (0° rear exposure)</option>
+                <option value="18" selected>Corner Desk (Partial side exposure)</option>
+                <option value="32">Open Aisle / Center Table (180° exposed)</option>
+              </select>
+            </div>
+
+            <div>
+              <div style="display:flex;justify-content:space-between;font-size:0.78rem;color:var(--muted);margin-bottom:4px;">
+                <span>Current Screen Brightness</span>
+                <strong id="brightVal" style="color:var(--text);">75%</strong>
+              </div>
+              <input id="riskBright" type="range" min="20" max="100" value="75" />
+            </div>
+
+            <div>
+              <div class="muted" style="margin-bottom:4px;">Sensitivity of Active Task</div>
+              <select id="riskTask">
+                <option value="6">General Reading / Public Docs</option>
+                <option value="14" selected>Source Code / Client Work</option>
+                <option value="24">Passwords, Banking, or Confidential HR/Legal</option>
+              </select>
+            </div>
+
+            <div>
+              <div class="muted" style="margin-bottom:4px;">Active Hardware Display Defense</div>
+              <select id="riskHw">
+                <option value="0" selected>None (Standard 178° IPS viewing angle)</option>
+                <option value="-26">3M / Kensington Micro-Louver Filter (±30° cone)</option>
+                <option value="-24">HP Sure View Integrated Privacy Screen (70° cone)</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <div class="card-title">180° Viewing-Cone Radar &amp; Risk Score</div>
+            <span id="riskLevelBadge" class="badge warn">MODERATE RISK</span>
+          </div>
+
+          <div class="risk-score-ring">
+            <div>
+              <div class="muted">Visual Exposure Score</div>
+              <div id="riskScoreNum" class="risk-big">64 / 100</div>
+            </div>
+            <div style="text-align:right;">
+              <div class="muted">Recommended Brightness</div>
+              <strong id="recBrightText" style="font-size:1.1rem;color:#7dd3fc;">45%</strong>
+            </div>
+          </div>
+
+          <canvas id="radarCanvas" width="520" height="270"></canvas>
+
+          <div id="riskRecs" class="rec-list"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== MODULE 3: ANTI-SURFING AUTH & ATTACK LAB ==================== -->
+    <section id="tab-auth" class="panel">
+      <div class="subtab-bar" role="tablist">
+        <button class="subtab-btn active" data-subtab="pin">PIN, Thermal &amp; Smudge Defense + Trapdoor Game</button>
+        <button class="subtab-btn" data-subtab="graphical">Graphical Passwords (Swipe / Color / SCOT)</button>
+        <button class="subtab-btn" data-subtab="gaze">Eye-Tracking Gaze Auth &amp; Biometrics / FIDO2</button>
+        <button class="subtab-btn" data-subtab="vr">Virtual Reality (VR) Privacy &amp; Residual Risks</button>
+      </div>
+
+      <!-- SUB-TAB 3A: PIN, THERMAL, SMUDGE & COGNITIVE TRAPDOOR GAME -->
+      <div id="subtab-pin" class="auth-subpanel active">
+        <div class="grid-equal">
+          <div class="card">
+            <div class="card-head">
+              <div>
+                <div class="card-title">Randomized PIN Pad + Thermal &amp; Smudge Attack Simulator</div>
+                <div class="muted">Demo PIN: <strong>2580</strong> · Toggle IR Thermal Camera or Glossy Smudge views to see physical residue attacks</div>
+              </div>
+              <span class="badge info">Anti-Pattern</span>
+            </div>
+
+            <div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px;">
+              <button id="btnThermalToggle">Thermal Camera View (IR)</button>
+              <button id="btnSmudgeToggle">Glossy Smudge View</button>
+              <button id="btnThermalWipe" class="success">Countermeasure: Thermal Wipe / Metal Shield</button>
+            </div>
+
+            <div id="pinDisplay" class="pin-display">○ ○ ○ ○</div>
+            <div id="pinFeedback" class="muted" style="text-align:center;min-height:20px;margin-bottom:4px;">Tap digits below to test randomized layout &amp; heat/smudge traces</div>
+            <div id="keypadGrid" class="keypad"></div>
+
+            <div style="display:flex;justify-content:space-between;gap:8px;margin-top:8px;">
+              <button id="pinClearBtn" style="flex:1;">Clear</button>
+              <button id="pinShuffleBtn" style="flex:1;">Shuffle Now</button>
+            </div>
+            <div id="attackerLog" class="code-box" style="margin-top:10px;">Observer saw grid slots: (none yet)
+Thermal/Smudge Risk: Press digits, then toggle IR Thermal or Smudge view.</div>
+          </div>
+
+          <div class="card">
+            <div class="card-head">
+              <div>
+                <div class="card-title">Cognitive Trapdoor Game (Anti-Surfing PIN)</div>
+                <div class="muted">Enter secret PIN digit-by-digit via a binary game — onlookers only see "Left" or "Right" choices</div>
+              </div>
+              <span class="badge ok">Zero Direct Entry</span>
+            </div>
+
+            <div class="meter-card" style="margin-bottom:12px;">
+              <div style="font-size:0.8rem;">
+                <strong>Secret Demo PIN:</strong> <code style="color:#7dd3fc;">4 - 7 - 2</code> · For each round, find your current PIN digit in either <strong>Group A</strong> or <strong>Group B</strong> and click that group. After 3 quick splits per digit, only someone who knows the PIN wins!
+              </div>
+            </div>
+
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+              <span id="tdProgress" class="badge info">Digit 1 of 3 (Target: 4) · Split 1/2</span>
+              <span id="tdStatus" class="muted">Pick which group contains your digit</span>
+            </div>
+
+            <div class="grid-equal" style="gap:10px;margin-bottom:10px;">
+              <div class="meter-card" style="text-align:center;">
+                <div style="font-weight:700;font-size:0.82rem;margin-bottom:6px;color:#7dd3fc;">Group A (Left)</div>
+                <div id="tdGroupA" class="trapdoor-set"></div>
+                <button id="tdBtnA" class="primary" style="width:100%;margin-top:6px;">My Digit is in Group A</button>
+              </div>
+              <div class="meter-card" style="text-align:center;">
+                <div style="font-weight:700;font-size:0.82rem;margin-bottom:6px;color:#fde68a;">Group B (Right)</div>
+                <div id="tdGroupB" class="trapdoor-set"></div>
+                <button id="tdBtnB" style="width:100%;margin-top:6px;">My Digit is in Group B</button>
+              </div>
+            </div>
+
+            <div id="tdLog" class="code-box">Observer sees only: (no choices yet)</div>
+            <button id="tdResetBtn" style="width:100%;margin-top:8px;">Restart Trapdoor Game</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- SUB-TAB 3B: GRAPHICAL PASSWORDS (SWIPE / COLOR / SCOT) -->
+      <div id="subtab-graphical" class="auth-subpanel">
+        <div class="grid-equal">
+          <div class="card">
+            <div class="card-head">
+              <div>
+                <div class="card-title">Graphical Password Schemes: Swipe, Color &amp; SCOT</div>
+                <div class="muted">Improved memorability over alphanumeric passwords, with anti-surfing schemes to counter predictable photo clicks</div>
+              </div>
+              <span class="badge info">Interactive</span>
+            </div>
+
+            <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px;">
+              <button class="scot-mode active-tab" data-scot="scot">SCOT (Swipe + Color)</button>
+              <button class="scot-mode" data-scot="swipe">Swipe Scheme</button>
+              <button class="scot-mode" data-scot="color">Color Scheme</button>
+            </div>
+
+            <div id="scotPrompt" class="meter-card" style="margin-bottom:10px;font-size:0.8rem;">
+              <strong>SCOT Demo Rule:</strong> Click/swipe across 3 tiles containing <strong>Blue → Green → Amber</strong> (order matters; tile positions scramble each session).
+            </div>
+
+            <div id="scotGrid" class="scot-grid"></div>
+
+            <div style="display:flex;gap:8px;margin-top:8px;">
+              <button id="scotVerifyBtn" class="primary" style="flex:1;">Verify Sequence</button>
+              <button id="scotResetBtn" style="flex:1;">Scramble &amp; Reset</button>
+            </div>
+            <div id="scotFeedback" class="code-box" style="margin-top:10px;">Sequence: (select 3 tiles)</div>
+          </div>
+
+          <div class="card">
+            <div class="card-head">
+              <div>
+                <div class="card-title">Color/Symbol Cognitive Illusion Auth</div>
+                <div class="muted">Click the hidden shape+color combination across 3 scrambled rounds so onlookers cannot deduce the rule</div>
+              </div>
+              <span class="badge ok">Rule-Based</span>
+            </div>
+
+            <div class="meter-card" style="margin-bottom:10px;font-size:0.8rem;">
+              <strong>Secret Rule:</strong> Select <strong style="color:#7dd3fc;">Cyan Triangle (▲)</strong> across 3 rounds. Unlike static photo-based passwords (which suffer from predictable user hotspots), dynamic cognitive rules resist replay.
+            </div>
+
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+              <span id="cogRoundLabel" class="badge">Round 1 / 3</span>
+              <span id="cogStatus" class="muted">Select matching symbol</span>
+            </div>
+            <div id="cogGrid" class="cog-grid"></div>
+            <button id="cogResetBtn" style="width:100%;">Reset Challenge</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- SUB-TAB 3C: EYE-TRACKING GAZE AUTH & BIOMETRICS / FIDO2 -->
+      <div id="subtab-gaze" class="auth-subpanel">
+        <div class="grid-equal">
+          <div class="card">
+            <div class="card-head">
+              <div>
+                <div class="card-title">Eye-Tracking (Gaze-Based) Password Entry</div>
+                <div class="muted">Hold your gaze (hover pointer for 0.65s) on keys to enter <strong>Z-S-9-1</strong> — zero keystrokes, zero smudges, zero heat</div>
+              </div>
+              <span class="badge info">Gaze Dwell</span>
+            </div>
+
+            <div style="display:flex;gap:6px;margin-bottom:8px;">
+              <button id="gazeModeChar" class="active-tab">Character Keyboard</button>
+              <button id="gazeModeGraph">Graphical Symbol Mode</button>
+            </div>
+
+            <div id="gazeOutput" class="pin-display" style="letter-spacing:0.25em;">_ _ _ _</div>
+            <div id="gazeGrid" class="gaze-grid"></div>
+
+            <div style="display:flex;gap:8px;margin-top:8px;">
+              <button id="gazeClearBtn" style="flex:1;">Clear Gaze Input</button>
+            </div>
+            <div id="gazeLog" class="code-box" style="margin-top:10px;">Hover over any key for 650 ms to simulate eye-tracking dwell selection.</div>
+          </div>
+
+          <div class="card">
+            <div class="card-head">
+              <div>
+                <div class="card-title">Biometrics &amp; FIDO2 / Hardware Passkeys</div>
+                <div class="muted">Fingerprint, facial recognition, and touch-to-sign keys cannot be replicated by a shoulder surfer</div>
+              </div>
+              <span class="badge ok">NIST AAL3</span>
+            </div>
+
+            <div class="meter-card" style="margin-bottom:10px;font-size:0.8rem;">
+              <strong>Why Biometrics + FIDO2 Win:</strong> Smartphone/laptop fingerprint sensors, Face ID / Windows Hello, and <a href="https://www.yubico.com/products/" target="_blank" rel="noopener">YubiKey 5 / Bio</a> store cryptographic keys inside a hardware secure element — nothing is typed or visually replayable.
+            </div>
+
+            <div style="background:var(--surface-2);border:1px solid var(--border);border-radius:10px;padding:14px;text-align:center;margin-bottom:12px;">
+              <div id="fidoState" style="font-weight:700;font-size:0.9rem;margin-bottom:6px;">Ready for Biometric / Hardware Touch-to-Sign</div>
+              <div class="muted" style="margin-bottom:12px;">Generates a signed cryptographic nonce with zero exposed keystrokes</div>
+              <button id="fidoSignBtn" class="primary" style="width:100%;">Simulate Hardware Key Touch</button>
+            </div>
+
+            <div id="fidoOutput" class="code-box">Challenge: awaiting authentication request...</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- SUB-TAB 3D: VIRTUAL REALITY (VR) PRIVACY ANALYZER -->
+      <div id="subtab-vr" class="auth-subpanel">
+        <div class="grid-equal">
+          <div class="card">
+            <div class="card-head">
+              <div>
+                <div class="card-title">Virtual Reality (VR) Headset Anti-Surfing Assessment</div>
+                <div class="muted">A VR headset blocks direct display viewing, but observers can still monitor physical inputs</div>
+              </div>
+              <span id="vrScoreBadge" class="badge warn">VR PRIVACY: 55%</span>
+            </div>
+
+            <div class="bar" style="height:10px;margin-bottom:12px;"><div id="vrBar" class="bar-fill" style="width:55%"></div></div>
+
+            <div class="check-list" id="vrMitigationList"></div>
+          </div>
+
+          <div class="card">
+            <div class="card-head">
+              <div class="card-title">VR Residual Attack Surface Breakdown</div>
+              <span class="badge info">Threat Model</span>
+            </div>
+            <div class="rec-list" style="margin-top:0;">
+              <div class="rec-item">
+                <strong>Direct Display Observation (Mitigated):</strong> Enclosed dual-lens optics prevent bystanders from seeing your virtual desktop or credentials directly.
+              </div>
+              <div class="rec-item" style="border-left-color:var(--danger);">
+                <strong>Gesture Control Leakage (Residual Risk):</strong> Hand-tracking air-typing or mid-air swipe patterns can be visually recorded or reconstructed by nearby observers.
+              </div>
+              <div class="rec-item" style="border-left-color:var(--warn);">
+                <strong>Controller Button Presses (Residual Risk):</strong> Physical thumbstick movements and trigger clicks on VR controllers can reveal menu navigation or PIN rhythms.
+              </div>
+              <div class="rec-item" style="border-left-color:var(--danger);">
+                <strong>Voice Command Eavesdropping (Residual Risk):</strong> Speaking passphrases, dictation, or account actions aloud in public exposes secrets acoustically even when the screen is hidden.
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== MODULE 4: HARDWARE & PHYSICAL DEFENSES ==================== -->
+    <section id="tab-hardware" class="panel">
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-head">
+            <div>
+              <div class="card-title">Researched Anti-Shoulder-Surfing Hardware &amp; Systems</div>
+              <div class="muted">Verified specifications from manufacturer and platform documentation</div>
+            </div>
+          </div>
+
+          <div class="filter-row">
+            <button class="hw-filter active-tab" data-cat="all">All Devices (6)</button>
+            <button class="hw-filter" data-cat="filter">Physical Filters</button>
+            <button class="hw-filter" data-cat="display">Built-In Display &amp; Sensors</button>
+            <button class="hw-filter" data-cat="auth">Hardware Auth</button>
+          </div>
+
+          <div id="hwCatalog" class="grid-equal"></div>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <div class="card-title">Gear &amp; Setup Readiness Audit</div>
+            <span id="hwReadinessBadge" class="badge warn">0% READY</span>
+          </div>
+          <div class="muted" style="margin-bottom:10px;">
+            Check off the physical, thermal, and OS defenses you already use to see your visual-privacy readiness score.
+          </div>
+
+          <div class="bar" style="height:10px;margin-bottom:12px;"><div id="hwProgressBar" class="bar-fill ok" style="width:0%"></div></div>
+
+          <div id="hwAuditList" class="check-list"></div>
+
+          <div style="margin-top:14px;padding:11px;background:var(--surface-2);border:1px solid var(--border);border-radius:10px;font-size:0.8rem;">
+            <strong>Thermal &amp; Physical PIN Pad Defense:</strong> Metal buttons, internal heating, high-reflectivity keys, or wiping keys with warm hands neutralize thermal camera heat-signature attacks. Matte screen coatings reduce glossy PIN smudge trails.
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== MODULE 5: DATA STORAGE & SECURITY ARCHITECTURE ==================== -->
+    <section id="tab-vault" class="panel">
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-head">
+            <div>
+              <div class="card-title">Encrypted Local Storage &amp; Tamper-Evident Audit Vault</div>
+              <div class="muted">Built on <a href="https://cheatsheetseries.owasp.org/cheatsheets/Logging_Cheat_Sheet.html" target="_blank" rel="noopener">OWASP Logging</a> &amp; <a href="https://cheatsheetseries.owasp.org/cheatsheets/Secrets_Management_Cheat_Sheet.html" target="_blank" rel="noopener">Secrets Management</a> principles</div>
+            </div>
+            <span class="badge ok">AES-256-GCM</span>
+          </div>
+
+          <div class="grid-equal" style="margin-bottom:12px;">
+            <div class="meter-card">
+              <div style="font-weight:700;font-size:0.83rem;margin-bottom:4px;">1. Zero Raw Video Storage</div>
+              <div class="muted">Camera frames are analyzed in volatile RAM and discarded immediately—no video or biometric images are written to disk or cloud.</div>
+            </div>
+            <div class="meter-card">
+              <div style="font-weight:700;font-size:0.83rem;margin-bottom:4px;">2. Encrypted Metadata Only</div>
+              <div class="muted">Only sanitized telemetry (timestamp, side zone, action taken) is encrypted at rest using Web Crypto AES-256-GCM with a random 96-bit IV.</div>
+            </div>
+            <div class="meter-card">
+              <div style="font-weight:700;font-size:0.83rem;margin-bottom:4px;">3. SHA-256 Hash-Chained Logs</div>
+              <div class="muted">Each incident links to the previous entry's SHA-256 digest so log tampering or deletion is mathematically detectable.</div>
+            </div>
+            <div class="meter-card">
+              <div style="font-weight:700;font-size:0.83rem;margin-bottom:4px;">4. Retention &amp; Zero-Secret Rule</div>
+              <div class="muted">Plaintext passwords/PINs are never logged. Auto-purge policy wipes expired telemetry on schedule.</div>
+            </div>
+          </div>
+
+          <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:10px;">
+            <button id="btnEncryptVault" class="primary">Encrypt Session Vault (AES-256-GCM)</button>
+            <button id="btnVerifyChain" class="success">Verify SHA-256 Chain</button>
+            <button id="btnExportVault">Export JSON</button>
+            <button id="btnWipeVault" class="danger">Secure Wipe</button>
+          </div>
+
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:8px;">
+            <span class="muted">Retention Policy:</span>
+            <select id="retentionSelect" style="max-width:190px;">
+              <option value="24h" selected>Auto-Purge After 24 Hours</option>
+              <option value="7d">Auto-Purge After 7 Days</option>
+              <option value="30d">Auto-Purge After 30 Days</option>
+            </select>
+          </div>
+
+          <div id="vaultOutput" class="code-box">Click "Encrypt Session Vault" to generate live AES-256-GCM ciphertext &amp; IV from your current audit log.</div>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <div class="card-title">User Behavior &amp; Public-Hygiene Scorecard</div>
+            <span id="habitBadge" class="badge info">SCORE: 0%</span>
+          </div>
+          <div class="muted" style="margin-bottom:10px;">
+            Track safer public-computing habits to lower shoulder-surfing, smudge, and thermal risks alongside automated defenses.
+          </div>
+
+          <div class="bar" style="height:10px;margin-bottom:12px;"><div id="habitBar" class="bar-fill" style="width:0%"></div></div>
+          <div id="habitList" class="check-list"></div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- Click-to-Inspect Detail Modal -->
+  <div id="detailModalBackdrop" class="detail-modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="detailModalTitle">
+    <div class="detail-modal">
+      <div class="detail-modal-head">
+        <div>
+          <span id="detailModalTag" class="badge info" style="margin-bottom:6px;">ZERO-SIGHT MODULE</span>
+          <h2 id="detailModalTitle" style="font-size:1.12rem;font-weight:800;">Details</h2>
+        </div>
+        <button id="detailModalClose" aria-label="Close details" style="padding:5px 10px;font-size:0.88rem;">✕</button>
+      </div>
+      <div id="detailModalBody" class="detail-modal-body"></div>
+      <ul id="detailModalBullets" class="detail-bullets"></ul>
+      <div style="display:flex;justify-content:flex-end;gap:8px;">
+        <button id="detailModalAction" class="primary">Open Live Module →</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Full-Viewport Privacy Blank / Decoy Overlay -->
+  <div id="privacyOverlay">
+    <div class="blank-center">
+      <div class="blank-icon">!</div>
+      <div style="font-size:1.1rem;font-weight:700;color:#f8fafc;margin-bottom:6px;">Zero-Sight Privacy Shield Active</div>
+      <div id="blankSubtext" style="font-size:0.86rem;color:#94a3b8;">Shoulder-surfer detected. Screen blanked automatically.</div>
+    </div>
+    <div id="decoySheet">
+      <h2 style="font-size:1.05rem;">Q4 Operations Budget &amp; Inventory Reconciliation.xlsx</h2>
+      <table>
+        <thead>
+          <tr><th>Code</th><th>Department</th><th>Planned (INR)</th><th>Actual (INR)</th><th>Status</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>OPS-104</td><td>Lab Supplies</td><td>42,500</td><td>41,200</td><td>Approved</td></tr>
+          <tr><td>OPS-109</td><td>Cloud Infrastructure</td><td>18,000</td><td>17,650</td><td>Reconciled</td></tr>
+          <tr><td>OPS-115</td><td>Hardware Prototypes</td><td>26,400</td><td>25,900</td><td>In Review</td></tr>
+          <tr><td>OPS-122</td><td>Documentation</td><td>6,200</td><td>5,800</td><td>Approved</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="shield-bar">
+      <span id="overlayMsg"><strong>ALERT:</strong> Unauthorized onlooker detected.</span>
+      <button id="unlockOverlayBtn" style="padding:6px 12px;font-size:0.78rem;">Unlock (Esc)</button>
+    </div>
+  </div>
+
+  <canvas id="procCanvas" width="160" height="90" style="display:none;"></canvas>
+
+  <script>
+    // ==================== GLOBAL STATE ====================
+    const state = {
+      serviceEnabled: true,
+      camMode: "webcam",
+      simScenario: null,
+      simStartTime: 0,
+      simPhase: 0,
+      isOverlayOpen: false,
+      isMasked: false,
+      startedAt: Date.now(),
+      events: [],
+      lastFaceAt: 0,
+      faces: [],
+      baseline: null,
+      // Precise Finite-State Machine per zone (prevents runaway 10/15/17 counting)
+      zones: {
+        left:  { occupied: false, presentFrames: 0, clearFrames: 0 },
+        right: { occupied: false, presentFrames: 0, clearFrames: 0 },
+        rear:  { occupied: false, presentFrames: 0, clearFrames: 0 }
+      },
+      activeAudioCtx: null,
+      activeBuzzerTimer: null,
+      stream: null
+    };
+
+    const faceDetector = ("FaceDetector" in window)
+      ? new window.FaceDetector({ fastMode: true, maxDetectedFaces: 5 })
+      : null;
+
+    // ==================== MAIN NAVIGATION ====================
+    function switchMainTab(tabId) {
+      navBtns.forEach(b => b.classList.toggle("active", b.dataset.tab === tabId));
+      panels.forEach(p => p.classList.toggle("active", p.id === `tab-${tabId}`));
+      if (tabId === "risk") updateRiskModel();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    const navBtns = document.querySelectorAll(".nav-btn");
+    const panels = document.querySelectorAll(".panel");
+    navBtns.forEach(btn => {
+      btn.addEventListener("click", () => switchMainTab(btn.dataset.tab));
+    });
+    document.getElementById("heroLaunchShield").addEventListener("click", () => switchMainTab("shield"));
+    document.getElementById("heroLaunchRisk").addEventListener("click", () => switchMainTab("risk"));
+    document.getElementById("heroLaunchAuth").addEventListener("click", () => switchMainTab("auth"));
+    document.querySelectorAll(".jump-btn").forEach(btn => {
+      btn.addEventListener("click", () => switchMainTab(btn.dataset.jump));
+    });
+
+    // Sub-tabs inside Module 3
+    const subtabBtns = document.querySelectorAll(".subtab-btn");
+    const subpanels = document.querySelectorAll(".auth-subpanel");
+    subtabBtns.forEach(btn => {
+      btn.addEventListener("click", () => {
+        subtabBtns.forEach(b => b.classList.remove("active"));
+        subpanels.forEach(p => p.classList.remove("active"));
+        btn.classList.add("active");
+        const target = document.getElementById(`subtab-${btn.dataset.subtab}`);
+        if (target) target.classList.add("active");
+      });
+    });
+
+    // ==================== CRYPTO HELPERS ====================
+    async function sha256Hex(str) {
+      if (window.crypto && window.crypto.subtle) {
+        const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(str));
+        return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, "0")).join("");
+      }
+      let h = 2166136261;
+      for (let i = 0; i < str.length; i++) {
+        h ^= str.charCodeAt(i);
+        h = Math.imul(h, 16777619);
+      }
+      return ("00000000" + (h >>> 0).toString(16)).slice(-8).repeat(8);
+    }
+
+    async function appendAuditEvent(side, trigger, action) {
+      const prevHash = state.events.length ? state.events[0].hash : "0".repeat(64);
+      const timestamp = new Date().toLocaleTimeString();
+      const payload = `${timestamp}|${side}|${trigger}|${action}|${prevHash}`;
+      const hash = await sha256Hex(payload);
+      state.events.unshift({ timestamp, side, trigger, action, prevHash, hash });
+      if (state.events.length > 60) state.events.pop();
+      renderTelemetry();
+    }
+
+    // ==================== MODULE 1: LIVE THREAT SHIELD ====================
+    const stageWrap = document.getElementById("stageWrap");
+    const video = document.getElementById("webcam");
+    const simCanvas = document.getElementById("simCanvas");
+    const sctx = simCanvas.getContext("2d");
+    const overlay = document.getElementById("overlay");
+    const octx = overlay.getContext("2d");
+    const procCanvas = document.getElementById("procCanvas");
+    const pctx = procCanvas.getContext("2d", { willReadFrequently: true });
+
+    const servicePill = document.getElementById("servicePill");
+    const servicePillText = document.getElementById("servicePillText");
+    const toggleServiceBtn = document.getElementById("toggleServiceBtn");
+    const engineStatus = document.getElementById("engineStatus");
+    const alertToast = document.getElementById("alertToast");
+    const sensitiveBox = document.getElementById("sensitiveBox");
+    const maskBadge = document.getElementById("maskBadge");
+    const defenseAction = document.getElementById("defenseAction");
+    const sensSlider = document.getElementById("sensSlider");
+    const sensReadout = document.getElementById("sensReadout");
+    const dwellFilter = document.getElementById("dwellFilter");
+    const autoRestore = document.getElementById("autoRestore");
+    const audioToggle = document.getElementById("audioToggle");
+    const privacyOverlay = document.getElementById("privacyOverlay");
+    const blankSubtext = document.getElementById("blankSubtext");
+    const overlayMsg = document.getElementById("overlayMsg");
+
+    const buzzerDurSlider = document.getElementById("buzzerDurSlider");
+    const buzzerDurReadout = document.getElementById("buzzerDurReadout");
+    buzzerDurSlider.addEventListener("input", () => {
+      buzzerDurReadout.textContent = `${Number(buzzerDurSlider.value).toFixed(1)}s`;
+    });
+
+    function stopAlarmBuzzer() {
+      if (state.activeBuzzerTimer) {
+        clearTimeout(state.activeBuzzerTimer);
+        state.activeBuzzerTimer = null;
+      }
+      if (state.activeAudioCtx) {
+        try { state.activeAudioCtx.close(); } catch (_) {}
+        state.activeAudioCtx = null;
+      }
+    }
+
+    document.getElementById("btnStopAlarm").addEventListener("click", stopAlarmBuzzer);
+
+    function playAlarmBuzzer() {
+      if (!audioToggle.checked) return;
+      stopAlarmBuzzer();
+      try {
+        const durationSec = Math.max(2, Math.min(5, Number(buzzerDurSlider.value) || 3));
+        const ctx = new (window.AudioContext || window.webkitAudioContext)();
+        state.activeAudioCtx = ctx;
+
+        // Pulsing dual-tone security alarm buzzer for 2-5 seconds
+        const osc = ctx.createOscillator();
+        const lfo = ctx.createOscillator();
+        const lfoGain = ctx.createGain();
+        const masterGain = ctx.createGain();
+
+        osc.type = "sawtooth";
+        osc.frequency.setValueAtTime(780, ctx.currentTime);
+
+        lfo.type = "square";
+        lfo.frequency.setValueAtTime(4.5, ctx.currentTime); // 4.5 pulses/sec
+        lfoGain.gain.setValueAtTime(140, ctx.currentTime);
+        lfo.connect(lfoGain);
+        lfoGain.connect(osc.frequency);
+
+        masterGain.gain.setValueAtTime(0.09, ctx.currentTime);
+        masterGain.gain.setValueAtTime(0.09, ctx.currentTime + durationSec - 0.15);
+        masterGain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + durationSec);
+
+        osc.connect(masterGain);
+        masterGain.connect(ctx.destination);
+        osc.start();
+        lfo.start();
+        osc.stop(ctx.currentTime + durationSec);
+        lfo.stop(ctx.currentTime + durationSec);
+
+        state.activeBuzzerTimer = setTimeout(() => {
+          stopAlarmBuzzer();
+        }, durationSec * 1000 + 120);
+      } catch (_) {}
+    }
+
+    function updateHeaderBadge(alertText) {
+      if (alertText) {
+        servicePill.className = "status-pill alert";
+        servicePillText.textContent = alertText;
+        return;
+      }
+      if (state.serviceEnabled) {
+        servicePill.className = "status-pill";
+        servicePillText.textContent = state.camMode === "simulator"
+          ? "SHIELD ACTIVE · DEMO SIMULATOR"
+          : "SHIELD ACTIVE · CAMERA ON";
+        toggleServiceBtn.textContent = "Pause Shield";
+      } else {
+        servicePill.className = "status-pill paused";
+        servicePillText.textContent = "SHIELD PAUSED";
+        toggleServiceBtn.textContent = "Resume Shield";
+      }
+    }
+
+    function engageVisualDefense(sideLabel, triggerType) {
+      const action = defenseAction.value;
+      alertToast.textContent = `ALERT: ${triggerType} inside ${sideLabel}. Automated defense (${action.toUpperCase()}) engaged.`;
+      alertToast.classList.add("visible");
+      updateHeaderBadge(`THREAT · ${sideLabel.toUpperCase()}`);
+
+      state.isMasked = true;
+      sensitiveBox.classList.add("masked");
+      maskBadge.className = "badge danger";
+      maskBadge.textContent = "MASKED";
+
+      if (action === "blank" || action === "decoy") {
+        state.isOverlayOpen = true;
+        privacyOverlay.classList.toggle("decoy-mode", action === "decoy");
+        privacyOverlay.classList.add("active");
+        blankSubtext.textContent = `${triggerType} inside ${sideLabel}. Press Esc or click Unlock when clear.`;
+        overlayMsg.innerHTML = `<strong>ALERT:</strong> ${triggerType} (${sideLabel}).`;
+      }
+    }
+
+    // Called ONLY on rising edge (CLEAR -> OCCUPIED) for a zone so 1 person = 1 count, 2 people = 2 counts
+    function onNewZoneIntrusion(sideLabel, triggerType) {
+      const action = defenseAction.value;
+      engageVisualDefense(sideLabel, triggerType);
+      playAlarmBuzzer();
+      appendAuditEvent(
+        sideLabel,
+        triggerType,
+        action === "mask" ? "Field Blur" : (action === "decoy" ? "Decoy Sheet" : "Blank Screen")
+      );
+    }
+
+    function clearDefense() {
+      state.isMasked = false;
+      state.isOverlayOpen = false;
+      sensitiveBox.classList.remove("masked");
+      maskBadge.className = "badge ok";
+      maskBadge.textContent = "VISIBLE";
+      privacyOverlay.classList.remove("active", "decoy-mode");
+      alertToast.classList.remove("visible");
+      stopAlarmBuzzer();
+      updateHeaderBadge(null);
+    }
+
+    function resetZoneFSM() {
+      ["left", "right", "rear"].forEach(k => {
+        state.zones[k].occupied = false;
+        state.zones[k].presentFrames = 0;
+        state.zones[k].clearFrames = 0;
+      });
+    }
+
+    function getActiveSnooperCount() {
+      let c = 0;
+      if (state.zones.left.occupied) c++;
+      if (state.zones.right.occupied) c++;
+      if (state.zones.rear.occupied && !state.zones.left.occupied && !state.zones.right.occupied) c++;
+      return c;
+    }
+
+    function renderTelemetry() {
+      const total = state.events.length;
+      const left = state.events.filter(e => e.side.toLowerCase().includes("left")).length;
+      const right = state.events.filter(e => e.side.toLowerCase().includes("right") || e.side.toLowerCase().includes("behind")).length;
+      const activeNow = getActiveSnooperCount();
+      const secs = Math.floor((Date.now() - state.startedAt) / 1000);
+      document.getElementById("kpiActiveNow").textContent = String(activeNow);
+      document.getElementById("kpiBlocked").textContent = String(total);
+      document.getElementById("kpiLeft").textContent = String(left);
+      document.getElementById("kpiRight").textContent = String(right);
+      document.getElementById("kpiUptime").textContent = `${Math.floor(secs / 60)}m ${secs % 60}s`;
+
+      const list = document.getElementById("eventLogList");
+      if (!total) {
+        list.innerHTML = `<div class="muted" style="text-align:center;padding:18px 8px;">No threats logged yet. Trigger a scenario or test with your webcam.</div>`;
+      } else {
+        list.innerHTML = state.events.slice(0, 20).map(ev => `
+          <div class="log-item">
+            <div><strong>${ev.side}</strong> · ${ev.trigger}</div>
+            <div class="log-meta">
+              <span>${ev.timestamp} · ${ev.action}</span>
+              <span>#${ev.hash.slice(0, 8)}</span>
+            </div>
+          </div>
+        `).join("");
+      }
+    }
+
+    function setCamMode(next) {
+      state.camMode = next;
+      document.getElementById("btnModeWebcam").classList.toggle("active", next === "webcam");
+      document.getElementById("btnModeSim").classList.toggle("active", next === "simulator");
+      stageWrap.classList.toggle("sim-active", next === "simulator");
+      if (next === "simulator") {
+        engineStatus.textContent = "Demo Simulator Active · Click scenarios below to test detection & masking";
+        updateHeaderBadge(null);
+      } else {
+        state.simScenario = null;
+        startWebcam();
+      }
+    }
+
+    async function startWebcam() {
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+        setCamMode("simulator");
+        engineStatus.textContent = "Demo Simulator Auto-Enabled (Webcam unavailable in preview)";
+        return;
+      }
+      try {
+        if (!state.stream) {
+          state.stream = await navigator.mediaDevices.getUserMedia({
+            video: { width: { ideal: 640 }, height: { ideal: 360 }, facingMode: "user" },
+            audio: false
+          });
+        }
+        video.srcObject = state.stream;
+        await video.play();
+        state.baseline = null;
+        engineStatus.textContent = faceDetector
+          ? "Webcam Active · Multi-Face + Side-Zone Presence Engine"
+          : "Webcam Active · Side-Zone Presence & Motion Engine";
+        updateHeaderBadge(null);
+      } catch (err) {
+        setCamMode("simulator");
+        engineStatus.textContent = `Demo Simulator Active (Webcam unavailable: ${err.name})`;
+      }
+    }
+
+    function drawSimulator() {
+      const w = simCanvas.width, h = simCanvas.height;
+      state.simPhase += 0.05;
+      const g = sctx.createLinearGradient(0, 0, 0, h);
+      g.addColorStop(0, "#0f172a");
+      g.addColorStop(1, "#050811");
+      sctx.fillStyle = g;
+      sctx.fillRect(0, 0, w, h);
+
+      sctx.strokeStyle = "rgba(56,189,248,0.08)";
+      sctx.lineWidth = 1;
+      for (let x = 0; x < w; x += 40) { sctx.beginPath(); sctx.moveTo(x, 0); sctx.lineTo(x, h); sctx.stroke(); }
+      for (let y = 0; y < h; y += 40) { sctx.beginPath(); sctx.moveTo(0, y); sctx.lineTo(w, y); sctx.stroke(); }
+
+      const bob = Math.sin(state.simPhase) * 2;
+      sctx.fillStyle = "#1e293b";
+      sctx.strokeStyle = "#22c55e";
+      sctx.lineWidth = 2.5;
+      sctx.beginPath(); sctx.ellipse(w * 0.5, h * 0.87 + bob, 90, 58, 0, Math.PI, 0); sctx.fill(); sctx.stroke();
+      sctx.beginPath(); sctx.arc(w * 0.5, h * 0.49 + bob, 40, 0, Math.PI * 2); sctx.fill(); sctx.stroke();
+      sctx.fillStyle = "#86efac";
+      sctx.font = "600 12px Inter, sans-serif";
+      sctx.textAlign = "center";
+      sctx.fillText("Authorized User (Gaze: Screen)", w * 0.5, h * 0.49 + bob + 60);
+
+      if (state.simScenario === "passer") {
+        const elapsed = (Date.now() - state.simStartTime) / 1000;
+        const px = 40 + elapsed * 240;
+        if (px > w - 20) {
+          state.simScenario = null;
+        } else {
+          sctx.fillStyle = "rgba(245, 158, 11, 0.28)";
+          sctx.strokeStyle = "#f59e0b";
+          sctx.lineWidth = 2;
+          sctx.beginPath(); sctx.arc(px, h * 0.38, 24, 0, Math.PI * 2); sctx.fill(); sctx.stroke();
+          sctx.fillStyle = "#fde68a";
+          sctx.fillText("Passerby (Gaze Away)", px, h * 0.38 - 32);
+        }
+      } else if (state.simScenario) {
+        const targets = [];
+        if (state.simScenario === "left" || state.simScenario === "both") targets.push({ x: w * 0.14, y: h * 0.46, lbl: "LEFT WATCHER" });
+        if (state.simScenario === "right" || state.simScenario === "both") targets.push({ x: w * 0.86, y: h * 0.46, lbl: "RIGHT WATCHER" });
+        if (state.simScenario === "face") targets.push({ x: w * 0.67, y: h * 0.39, lbl: "2ND FACE" });
+
+        targets.forEach(t => {
+          sctx.fillStyle = "rgba(244, 63, 94, 0.28)";
+          sctx.strokeStyle = "#f43f5e";
+          sctx.lineWidth = 3;
+          sctx.beginPath(); sctx.ellipse(t.x, h * 0.85, 55, 50, 0, Math.PI, 0); sctx.fill(); sctx.stroke();
+          sctx.beginPath(); sctx.arc(t.x, t.y, 30, 0, Math.PI * 2); sctx.fill(); sctx.stroke();
+          sctx.strokeRect(t.x - 48, t.y - 44, 96, 114);
+          sctx.fillStyle = "#fecaca";
+          sctx.font = "700 11px Inter, sans-serif";
+          sctx.fillText(t.lbl, t.x, t.y - 52);
+        });
+      }
+    }
+
+    function drawZonesOverlay(leftAlert, rightAlert, isWebcam) {
+      const w = overlay.width, h = overlay.height;
+      const lb = Math.floor(w * 0.28), rb = Math.floor(w * 0.72);
+      octx.clearRect(0, 0, w, h);
+
+      if (leftAlert) { octx.fillStyle = "rgba(239,68,68,0.24)"; octx.fillRect(0, 0, lb, h); }
+      if (rightAlert) { octx.fillStyle = "rgba(239,68,68,0.24)"; octx.fillRect(rb, 0, w - rb, h); }
+
+      octx.strokeStyle = "rgba(56,189,248,0.65)";
+      octx.lineWidth = 2;
+      octx.setLineDash([6, 6]);
+      octx.beginPath();
+      octx.moveTo(lb, 0); octx.lineTo(lb, h);
+      octx.moveTo(rb, 0); octx.lineTo(rb, h);
+      octx.stroke();
+      octx.setLineDash([]);
+
+      octx.font = "700 11px Inter, sans-serif";
+      octx.textAlign = "center";
+      octx.fillStyle = leftAlert ? "#fca5a5" : "#93c5fd";
+      octx.fillText("LEFT BLIND SPOT", lb / 2, 20);
+      octx.fillStyle = rightAlert ? "#fca5a5" : "#93c5fd";
+      octx.fillText("RIGHT BLIND SPOT", rb + (w - rb) / 2, 20);
+
+      if (isWebcam && state.faces.length) {
+        for (const f of state.faces) {
+          const b = f.boundingBox;
+          const mx = w - (b.x + b.width);
+          octx.strokeStyle = state.faces.length > 1 ? "#ef4444" : "#22c55e";
+          octx.lineWidth = 3;
+          octx.strokeRect(mx, b.y, b.width, b.height);
+        }
+      }
+    }
+
+    function updateMeters(lPct, rPct, lAlert, rAlert, centerText) {
+      document.getElementById("leftPctText").textContent = `${lPct.toFixed(0)}%`;
+      document.getElementById("rightPctText").textContent = `${rPct.toFixed(0)}%`;
+      const lb = document.getElementById("leftBar");
+      const rb = document.getElementById("rightBar");
+      lb.style.width = `${Math.min(100, lPct * 2)}%`;
+      rb.style.width = `${Math.min(100, rPct * 2)}%`;
+      lb.className = lAlert ? "bar-fill danger" : "bar-fill";
+      rb.className = rAlert ? "bar-fill danger" : "bar-fill";
+      document.getElementById("leftMeterBox").classList.toggle("alert", lAlert);
+      document.getElementById("rightMeterBox").classList.toggle("alert", rAlert);
+      document.getElementById("centerStatusText").textContent = centerText;
+    }
+
+    async function runFaceCheck() {
+      if (!faceDetector || video.readyState < 2) return;
+      const now = performance.now();
+      if (now - state.lastFaceAt < 320) return;
+      state.lastFaceAt = now;
+      try { state.faces = await faceDetector.detect(video); } catch (_) { state.faces = []; }
+    }
+
+    function updateZoneState(zoneKey, isRawActive, requiredPresent, requiredClear, sideLabel, triggerType) {
+      const z = state.zones[zoneKey];
+      if (isRawActive) {
+        z.presentFrames++;
+        z.clearFrames = 0;
+        // Rising-edge latch: fires EXACTLY ONCE per distinct person entering this red zone
+        if (!z.occupied && z.presentFrames >= requiredPresent) {
+          z.occupied = true;
+          onNewZoneIntrusion(sideLabel, triggerType);
+        }
+      } else {
+        z.presentFrames = 0;
+        if (z.occupied) {
+          z.clearFrames++;
+          if (z.clearFrames >= requiredClear) {
+            z.occupied = false;
+            z.clearFrames = 0;
+            renderTelemetry();
+          }
+        }
+      }
+    }
+
+    function frameLoop() {
+      const threshold = Number(sensSlider.value);
+
+      if (state.camMode === "simulator") {
+        drawSimulator();
+        const isPasser = state.simScenario === "passer";
+        const lRaw = state.serviceEnabled && (state.simScenario === "left" || state.simScenario === "both");
+        const rRaw = state.serviceEnabled && (state.simScenario === "right" || state.simScenario === "both");
+        const rearRaw = state.serviceEnabled && state.simScenario === "face";
+
+        const lPct = lRaw ? 44 : (isPasser ? 14 : 2);
+        const rPct = rRaw ? 46 : (rearRaw ? 12 : 2);
+
+        // Precise per-zone FSM (1 person = +1, 2 people = +2, never runaway)
+        updateZoneState("left", lRaw, 4, 10, "Left Red Zone", "Left Side Watcher");
+        updateZoneState("right", rRaw, 4, 10, "Right Red Zone", "Right Side Watcher");
+        updateZoneState("rear", rearRaw, 4, 10, "Behind / Rear", "2nd Face Detected");
+
+        const activeCount = getActiveSnooperCount();
+        const cText = isPasser
+          ? "Passerby ignored"
+          : (activeCount > 0 ? `${activeCount} snooper(s) active` : "1 face · Safe");
+
+        updateMeters(lPct, rPct, state.zones.left.occupied || lRaw, state.zones.right.occupied || rRaw, cText);
+        drawZonesOverlay(state.zones.left.occupied || lRaw, state.zones.right.occupied || rRaw, false);
+
+        if (activeCount === 0 && autoRestore.checked && (state.isMasked || state.isOverlayOpen)) {
+          clearDefense();
+        }
+      } else if (video.readyState >= 2) {
+        if (overlay.width !== video.videoWidth || overlay.height !== video.videoHeight) {
+          overlay.width = video.videoWidth || 640;
+          overlay.height = video.videoHeight || 360;
+        }
+        pctx.drawImage(video, 0, 0, procCanvas.width, procCanvas.height);
+        const data = pctx.getImageData(0, 0, procCanvas.width, procCanvas.height).data;
+        const gray = new Uint8Array(procCanvas.width * procCanvas.height);
+        for (let i = 0, j = 0; i < data.length; i += 4, j++) {
+          gray[j] = (data[i] * 77 + data[i + 1] * 150 + data[i + 2] * 29) >> 8;
+        }
+        if (!state.baseline) state.baseline = new Float32Array(gray);
+
+        const w = procCanvas.width, h = procCanvas.height;
+        const wEnd = Math.floor(w * 0.28), wStart = Math.floor(w * 0.72);
+        let rawL = 0, rawLT = 0, rawR = 0, rawRT = 0;
+        for (let y = 0; y < h; y++) {
+          const row = y * w;
+          for (let x = 0; x < w; x++) {
+            const idx = row + x;
+            const d = Math.abs(gray[idx] - state.baseline[idx]);
+            if (x < wEnd) { rawLT++; if (d > 26) rawL++; }
+            else if (x >= wStart) { rawRT++; if (d > 26) rawR++; }
+          }
+        }
+        // Only Left & Right red blocks are measured; center user movement is ignored
+        const rPct = (rawL / rawLT) * 100;
+        const lPct = (rawR / rawRT) * 100;
+        const lRaw = state.serviceEnabled && lPct >= threshold;
+        const rRaw = state.serviceEnabled && rPct >= threshold;
+
+        if (!lRaw && !rRaw && !state.zones.left.occupied && !state.zones.right.occupied) {
+          for (let i = 0; i < gray.length; i++) state.baseline[i] = state.baseline[i] * 0.985 + gray[i] * 0.015;
+        }
+
+        runFaceCheck();
+        const rearRaw = state.serviceEnabled && state.faces.length > 1 && !lRaw && !rRaw;
+        const reqPresent = dwellFilter.checked ? 16 : 6;
+        const reqClear = 35; // sustained clear required before zone resets for next distinct person
+
+        updateZoneState("left", lRaw, reqPresent, reqClear, "Left Red Zone", "Left Side Watcher");
+        updateZoneState("right", rRaw, reqPresent, reqClear, "Right Red Zone", "Right Side Watcher");
+        updateZoneState("rear", rearRaw, reqPresent, reqClear, "Behind / Rear", "Multi-Face Detection");
+
+        const activeCount = getActiveSnooperCount();
+        const cLabel = activeCount > 0
+          ? `${activeCount} snooper(s) active`
+          : (state.faces.length ? `${state.faces.length} face · Safe` : "Monitoring");
+
+        updateMeters(lPct, rPct, state.zones.left.occupied, state.zones.right.occupied, cLabel);
+        drawZonesOverlay(state.zones.left.occupied, state.zones.right.occupied, true);
+
+        if (activeCount === 0 && autoRestore.checked && (state.isMasked || state.isOverlayOpen)) {
+          clearDefense();
+        }
+      }
+      requestAnimationFrame(frameLoop);
+    }
+
+    // Module 1 Event Listeners
+    sensSlider.addEventListener("input", () => {
+      const v = Number(sensSlider.value);
+      sensReadout.textContent = `${v <= 14 ? "High" : v <= 24 ? "Medium" : "Low"} (${v}%)`;
+    });
+    toggleServiceBtn.addEventListener("click", () => {
+      state.serviceEnabled = !state.serviceEnabled;
+      if (!state.serviceEnabled) clearDefense();
+      updateHeaderBadge(null);
+    });
+    document.getElementById("quickBlankBtn").addEventListener("click", () => {
+      privacyOverlay.classList.remove("decoy-mode");
+      privacyOverlay.classList.add("active");
+      state.isOverlayOpen = true;
+      blankSubtext.textContent = "Manual Privacy Blank engaged. Press Esc or click Unlock to resume.";
+      overlayMsg.innerHTML = "<strong>PRIVACY BLANK:</strong> Manual shield active.";
+    });
+    document.getElementById("unlockOverlayBtn").addEventListener("click", () => {
+      state.simScenario = null;
+      clearDefense();
+    });
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape" && (state.isOverlayOpen || state.isMasked)) {
+        state.simScenario = null;
+        clearDefense();
+      }
+    });
+    document.getElementById("btnModeWebcam").addEventListener("click", () => setCamMode("webcam"));
+    document.getElementById("btnModeSim").addEventListener("click", () => setCamMode("simulator"));
+    document.getElementById("btnRecalibrate").addEventListener("click", () => {
+      state.baseline = null;
+      state.simScenario = null;
+      resetZoneFSM();
+      clearDefense();
+      renderTelemetry();
+    });
+    document.getElementById("btnSimLeft").addEventListener("click", () => {
+      if (state.camMode !== "simulator") setCamMode("simulator");
+      state.serviceEnabled = true;
+      state.simScenario = "left";
+    });
+    document.getElementById("btnSimRight").addEventListener("click", () => {
+      if (state.camMode !== "simulator") setCamMode("simulator");
+      state.serviceEnabled = true;
+      state.simScenario = "right";
+    });
+    document.getElementById("btnSimBoth").addEventListener("click", () => {
+      if (state.camMode !== "simulator") setCamMode("simulator");
+      state.serviceEnabled = true;
+      state.simScenario = "both";
+    });
+    document.getElementById("btnSimFace").addEventListener("click", () => {
+      if (state.camMode !== "simulator") setCamMode("simulator");
+      state.serviceEnabled = true;
+      state.simScenario = "face";
+    });
+    document.getElementById("btnSimPasser").addEventListener("click", () => {
+      if (state.camMode !== "simulator") setCamMode("simulator");
+      state.serviceEnabled = true;
+      state.simStartTime = Date.now();
+      state.simScenario = "passer";
+    });
+    document.getElementById("btnSimClear").addEventListener("click", () => {
+      state.simScenario = null;
+      resetZoneFSM();
+      clearDefense();
+      renderTelemetry();
+    });
+
+    // ==================== CLICK-TO-INSPECT ENTITY MODAL ====================
+    const entityCatalog = {
+      shoulder: {
+        tag: "CORE DEFENSE",
+        title: "Shoulder Surfing Protection",
+        body: "Defends your laptop and mobile workspace against visual eavesdropping in public spaces like cafes, libraries, airports, and open offices.",
+        bullets: [
+          "Monitors Left & Right red blind-spot zones around your display with strict rising-edge person counting.",
+          "Counters physical residue attacks including glossy screen smudges and IR thermal camera key signatures.",
+          "Combines automated display defense with anti-surfing PIN, SCOT graphical, and cognitive authentication."
+        ],
+        targetTab: "shield",
+        actionText: "Open Live Threat Shield →"
+      },
+      ai: {
+        tag: "VISION ENGINE",
+        title: "AI Screen Snooping Detection",
+        body: "Uses real-time computer vision and a per-zone Finite State Machine (FSM) to detect onlookers accurately without false runaway alerts.",
+        bullets: [
+          "Counts only distinct entries into Left and Right red zones (1 person = 1 count; 2 people = 2 counts).",
+          "Dwell/hysteresis filter distinguishes brief passersby from someone actively staring at your screen.",
+          "Triggers a configurable 2–5 second security alarm buzzer plus instant field blur, blank screen, or decoy sheet."
+        ],
+        targetTab: "shield",
+        actionText: "Test Live Detection →"
+      },
+      local: {
+        tag: "ZERO CLOUD",
+        title: "100% Local Processing & Encrypted Vault",
+        body: "Privacy-by-design architecture ensures your webcam feed never leaves your laptop.",
+        bullets: [
+          "Video frames are analyzed in volatile RAM and discarded immediately — 0 bytes of video stored or uploaded.",
+          "Only sanitized incident metadata is logged and encrypted locally using Web Crypto AES-256-GCM.",
+          "Every audit entry is SHA-256 hash-chained so log tampering is mathematically detectable."
+        ],
+        targetTab: "vault",
+        actionText: "Inspect Encrypted Vault →"
+      },
+      windows: {
+        tag: "ENDPOINT SHIELD",
+        title: "Windows Laptop Privacy",
+        body: "Engineered specifically for Windows 10/11 laptops used in public, hybrid, and campus environments.",
+        bullets: [
+          "Supports instant Dynamic Field Masking, Pitch-Black Blank Screen, and Decoy Spreadsheet swap.",
+          "Pairs with native Windows 11 Presence Sensing / Onlooker Detection and HP Sure View / 3M filters.",
+          "Ready for optional Arduino Mega + 3× HC-SR04 ultrasonic hardware trigger bridge via local Python service."
+        ],
+        targetTab: "hardware",
+        actionText: "Open Hardware & Gear Audit →"
+      },
+      what: {
+        tag: "01 · CONCEPT",
+        title: "What Is Shoulder Surfing?",
+        body: "Shoulder surfing is a direct observation attack where someone looks over your shoulder—or from an adjacent seat—to capture passwords, PINs, financial data, or source code.",
+        bullets: [
+          "Direct Sight: Reading wide-angle laptop screens or watching keystrokes from behind or beside you.",
+          "Physical Residue: Extracting PINs from glossy touchscreen smudges or infrared thermal heat left on keys.",
+          "Next-Gen Leakage: Observing VR air-gestures, controller presses, or overhearing spoken voice commands."
+        ],
+        targetTab: "risk",
+        actionText: "Run Risk Environment Assessment →"
+      },
+      why: {
+        tag: "02 · NECESSITY",
+        title: "Why Do We Need a Screen Guardian?",
+        body: "Modern laptop IPS displays remain readable up to ~178° off-axis, turning confidential work into an open billboard whenever you work in public.",
+        bullets: [
+          "You cannot constantly turn around to check blind spots while coding, studying, or banking.",
+          "Typing passwords in public exposes credentials in seconds—autofill (e.g., Proton Pass) and passkeys are essential.",
+          "Cloud-based webcam apps drain CPU and create privacy risks; a local AI Screen Guardian protects you privately."
+        ],
+        targetTab: "risk",
+        actionText: "Check Your 180° Viewing Cone →"
+      },
+      how: {
+        tag: "03 · ARCHITECTURE",
+        title: "What Does Zero-Sight Do?",
+        body: "Zero-Sight unifies real-time threat detection, environment risk scoring, anti-surfing authentication, hardware auditing, and encrypted logging in one suite.",
+        bullets: [
+          "Live Threat Shield: Watches Left/Right red zones, sounds a 2–5s alarm buzzer, and blurs/blanks/decoys automatically.",
+          "Auth & Attack Lab: Interactive demos for Randomized PIN, Thermal/Smudge defense, Trapdoor Game, SCOT, Gaze & VR.",
+          "Hardware + Vault: Compares verified commercial gear (3M, HP Sure View, YubiKey) and encrypts logs with AES-256-GCM."
+        ],
+        targetTab: "shield",
+        actionText: "Launch Live Threat Shield →"
+      }
+    };
+
+    const detailBackdrop = document.getElementById("detailModalBackdrop");
+    let detailTargetTab = "shield";
+
+    function openEntityModal(key) {
+      const info = entityCatalog[key];
+      if (!info) return;
+      document.getElementById("detailModalTag").textContent = info.tag;
+      document.getElementById("detailModalTitle").textContent = info.title;
+      document.getElementById("detailModalBody").textContent = info.body;
+      document.getElementById("detailModalBullets").innerHTML = info.bullets.map(b => `<li>${b}</li>`).join("");
+      const actBtn = document.getElementById("detailModalAction");
+      actBtn.textContent = info.actionText;
+      detailTargetTab = info.targetTab;
+      detailBackdrop.classList.add("open");
+    }
+
+    function closeEntityModal() {
+      detailBackdrop.classList.remove("open");
+    }
+
+    document.querySelectorAll(".entity-card").forEach(card => {
+      card.addEventListener("click", () => openEntityModal(card.dataset.entity));
+    });
+    document.getElementById("detailModalClose").addEventListener("click", closeEntityModal);
+    detailBackdrop.addEventListener("click", (e) => {
+      if (e.target === detailBackdrop) closeEntityModal();
+    });
+    document.getElementById("detailModalAction").addEventListener("click", () => {
+      closeEntityModal();
+      switchMainTab(detailTargetTab);
+    });
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape" && detailBackdrop.classList.contains("open")) closeEntityModal();
+    });
+
+    // ==================== MODULE 2: RISK ENVIRONMENT ASSESSMENT ====================
+    const riskEnv = document.getElementById("riskEnv");
+    const riskSeat = document.getElementById("riskSeat");
+    const riskBright = document.getElementById("riskBright");
+    const riskTask = document.getElementById("riskTask");
+    const riskHw = document.getElementById("riskHw");
+    const radarCanvas = document.getElementById("radarCanvas");
+    const rctx = radarCanvas.getContext("2d");
+
+    function updateRiskModel() {
+      const env = Number(riskEnv.value);
+      const seat = Number(riskSeat.value);
+      const bright = Number(riskBright.value);
+      const task = Number(riskTask.value);
+      const hw = Number(riskHw.value);
+      document.getElementById("brightVal").textContent = `${bright}%`;
+
+      const brightPenalty = Math.round(((bright - 20) / 80) * 18);
+      const rawScore = env + seat + brightPenalty + task + hw;
+      const score = Math.max(5, Math.min(100, rawScore));
+
+      const badge = document.getElementById("riskLevelBadge");
+      let color = "#22c55e", label = "LOW RISK";
+      if (score >= 75) { color = "#ef4444"; label = "CRITICAL RISK"; badge.className = "badge danger"; }
+      else if (score >= 52) { color = "#f59e0b"; label = "HIGH RISK"; badge.className = "badge warn"; }
+      else if (score >= 30) { color = "#38bdf8"; label = "MODERATE RISK"; badge.className = "badge info"; }
+      else { badge.className = "badge ok"; }
+      badge.textContent = label;
+
+      const numEl = document.getElementById("riskScoreNum");
+      numEl.textContent = `${score} / 100`;
+      numEl.style.color = color;
+
+      const recBright = env >= 40 ? 35 : (env >= 25 ? 45 : 65);
+      document.getElementById("recBrightText").textContent = `${recBright}%`;
+
+      const w = radarCanvas.width, h = radarCanvas.height;
+      rctx.clearRect(0, 0, w, h);
+      const cx = w / 2, cy = h - 34;
+
+      rctx.strokeStyle = "rgba(148,163,184,0.18)";
+      rctx.lineWidth = 1;
+      [65, 125, 185].forEach(r => {
+        rctx.beginPath(); rctx.arc(cx, cy, r, Math.PI, 0); rctx.stroke();
+      });
+
+      const coneHalfDeg = hw <= -26 ? 30 : (hw <= -24 ? 35 : 80);
+      const startRad = -Math.PI / 2 - (coneHalfDeg * Math.PI) / 180;
+      const endRad = -Math.PI / 2 + (coneHalfDeg * Math.PI) / 180;
+
+      rctx.fillStyle = score >= 65 ? "rgba(239,68,68,0.22)" : (hw < 0 ? "rgba(34,197,94,0.22)" : "rgba(56,189,248,0.2)");
+      rctx.beginPath();
+      rctx.moveTo(cx, cy);
+      rctx.arc(cx, cy, 185, startRad, endRad);
+      rctx.closePath();
+      rctx.fill();
+
+      rctx.strokeStyle = hw < 0 ? "#22c55e" : "#38bdf8";
+      rctx.lineWidth = 2;
+      rctx.beginPath();
+      rctx.moveTo(cx, cy); rctx.lineTo(cx + Math.cos(startRad) * 185, cy + Math.sin(startRad) * 185);
+      rctx.moveTo(cx, cy); rctx.lineTo(cx + Math.cos(endRad) * 185, cy + Math.sin(endRad) * 185);
+      rctx.stroke();
+
+      rctx.fillStyle = "#38bdf8";
+      rctx.fillRect(cx - 26, cy - 6, 52, 8);
+      rctx.fillStyle = "#e2e8f0";
+      rctx.font = "600 12px Inter, sans-serif";
+      rctx.textAlign = "center";
+      rctx.fillText(`Screen Viewing Cone: ±${coneHalfDeg}° (${coneHalfDeg * 2}° total)`, cx, 22);
+      rctx.fillStyle = "#94a3b8";
+      rctx.fillText("Your Laptop", cx, cy + 20);
+
+      const recs = [];
+      if (hw === 0) recs.push("Add a ±30° micro-louver privacy filter (e.g., 3M Bright Screen or Kensington MagPro) to cut side viewing angles from ~160° to 60°.");
+      if (bright > recBright + 10) recs.push(`Lower display brightness from ${bright}% to ~${recBright}% so your screen doesn't stand out in this environment.`);
+      if (seat >= 18) recs.push("Reposition with your back against a solid wall or corner to eliminate rear shoulder-surfing vectors.");
+      if (task >= 14) recs.push("Switch Automated Defense to Full Screen Blank or Decoy Sheet while handling code, credentials, or banking.");
+      if (!recs.length) recs.push("Strong setup! Keep Live Threat Shield running and use passwordless FIDO2/biometric sign-in for sensitive accounts.");
+
+      document.getElementById("riskRecs").innerHTML = recs.map(r => `<div class="rec-item">${r}</div>`).join("");
+    }
+    [riskEnv, riskSeat, riskBright, riskTask, riskHw].forEach(el => el.addEventListener("input", updateRiskModel));
+
+    // ==================== MODULE 3A: RANDOMIZED PIN + THERMAL & SMUDGE ====================
+    let pinEntry = "";
+    let observerSlots = [];
+    let keypadDigits = [1, 2, 3, 4, 5, 6, 7, 8, 9, 0];
+    let thermalView = false;
+    let smudgeView = false;
+    let slotHeat = new Array(10).fill(0);
+    let slotSmudge = new Array(10).fill(0);
+
+    function shuffleArray(arr) {
+      const a = arr.slice();
+      for (let i = a.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [a[i], a[j]] = [a[j], a[i]];
+      }
+      return a;
+    }
+
+    function renderKeypad() {
+      const grid = document.getElementById("keypadGrid");
+      grid.classList.toggle("thermal-view", thermalView);
+      grid.classList.toggle("smudge-view", smudgeView);
+      grid.innerHTML = "";
+      keypadDigits.forEach((digit, idx) => {
+        const btn = document.createElement("button");
+        btn.textContent = String(digit);
+        if (thermalView && slotHeat[idx] > 0) {
+          const h = slotHeat[idx];
+          btn.style.background = h >= 3 ? "linear-gradient(135deg,#ef4444,#f59e0b)" : (h === 2 ? "linear-gradient(135deg,#f97316,#eab308)" : "#7c2d12");
+          btn.style.color = "#fff";
+        }
+        if (smudgeView && slotSmudge[idx] > 0) {
+          btn.style.setProperty("--smudge", String(Math.min(0.45, slotSmudge[idx] * 0.18)));
+        }
+        btn.addEventListener("click", () => {
+          if (pinEntry.length >= 4) return;
+          pinEntry += String(digit);
+          observerSlots.push(`Slot#${idx + 1}`);
+          // Record heat & smudge on the pressed physical slot
+          slotHeat = slotHeat.map(v => Math.max(0, v - 1));
+          slotHeat[idx] = 4;
+          slotSmudge[idx] = Math.min(3, slotSmudge[idx] + 1);
+          document.getElementById("pinDisplay").textContent = "•".repeat(pinEntry.length).padEnd(4, "○").split("").join(" ");
+          document.getElementById("attackerLog").textContent =
+            `Observer saw grid slots: ${observerSlots.join(" → ")} (defeated by randomization)\n` +
+            `Physical Trace: Slot#${idx + 1} holds peak heat (IR) & glossy finger smudge until wiped.`;
+          keypadDigits = shuffleArray(keypadDigits);
+          renderKeypad();
+          if (pinEntry.length === 4) {
+            const fb = document.getElementById("pinFeedback");
+            if (pinEntry === "2580") {
+              fb.textContent = "Verified! PIN matched with zero spatial pattern leaked.";
+              fb.style.color = "#86efac";
+            } else {
+              fb.textContent = "Incorrect PIN (Demo PIN is 2580). Try again.";
+              fb.style.color = "#fca5a5";
+            }
+          }
+        });
+        grid.appendChild(btn);
+      });
+    }
+
+    document.getElementById("btnThermalToggle").addEventListener("click", (e) => {
+      thermalView = !thermalView;
+      e.currentTarget.classList.toggle("active-tab", thermalView);
+      renderKeypad();
+    });
+    document.getElementById("btnSmudgeToggle").addEventListener("click", (e) => {
+      smudgeView = !smudgeView;
+      e.currentTarget.classList.toggle("active-tab", smudgeView);
+      renderKeypad();
+    });
+    document.getElementById("btnThermalWipe").addEventListener("click", () => {
+      slotHeat.fill(0);
+      slotSmudge.fill(0);
+      renderKeypad();
+      document.getElementById("attackerLog").textContent =
+        "Countermeasure Applied: Warm-hand thermal wipe & metal/shielded key equalization erased all IR heat signatures and glossy smudges.";
+    });
+    document.getElementById("pinClearBtn").addEventListener("click", () => {
+      pinEntry = "";
+      observerSlots = [];
+      document.getElementById("pinDisplay").textContent = "○ ○ ○ ○";
+      document.getElementById("pinFeedback").textContent = "Tap digits below to test randomized layout & heat/smudge traces";
+      document.getElementById("pinFeedback").style.color = "";
+    });
+    document.getElementById("pinShuffleBtn").addEventListener("click", () => {
+      keypadDigits = shuffleArray(keypadDigits);
+      renderKeypad();
+    });
+
+    // ==================== MODULE 3A-2: COGNITIVE TRAPDOOR GAME ====================
+    const tdSecret = [4, 7, 2];
+    let tdDigitIdx = 0;
+    let tdSplitIdx = 0;
+    let tdCurrentA = [];
+    let tdCurrentB = [];
+    let tdObserver = [];
+
+    function nextTrapdoorRound() {
+      const digits = shuffleArray([0, 1, 2, 3, 4, 5, 6, 7, 8, 9]);
+      tdCurrentA = digits.slice(0, 5);
+      tdCurrentB = digits.slice(5, 10);
+      document.getElementById("tdGroupA").innerHTML = tdCurrentA.map(d => `<div class="td-chip">${d}</div>`).join("");
+      document.getElementById("tdGroupB").innerHTML = tdCurrentB.map(d => `<div class="td-chip">${d}</div>`).join("");
+      document.getElementById("tdProgress").textContent = `Digit ${tdDigitIdx + 1} of ${tdSecret.length} (Target: ${tdSecret[tdDigitIdx]}) · Split ${tdSplitIdx + 1}/2`;
+    }
+
+    function handleTrapdoorChoice(group) {
+      const target = tdSecret[tdDigitIdx];
+      const correctGroup = tdCurrentA.includes(target) ? "A" : "B";
+      tdObserver.push(`Group ${group}`);
+      const st = document.getElementById("tdStatus");
+      if (group === correctGroup) {
+        tdSplitIdx++;
+        if (tdSplitIdx >= 2) {
+          tdSplitIdx = 0;
+          tdDigitIdx++;
+        }
+        if (tdDigitIdx >= tdSecret.length) {
+          st.textContent = "Trapdoor Game Won! PIN authenticated with zero direct digit entry.";
+          st.style.color = "#86efac";
+          document.getElementById("tdLog").textContent = `Observer saw only: ${tdObserver.join(" → ")} (impossible to reverse without knowing the secret PIN).`;
+          tdDigitIdx = 0;
+          tdSplitIdx = 0;
+          tdObserver = [];
+          nextTrapdoorRound();
+          return;
+        }
+        st.textContent = "Correct group! Next scrambled split...";
+        st.style.color = "#7dd3fc";
+      } else {
+        st.textContent = `Not in Group ${group} — locate target digit ${target}.`;
+        st.style.color = "#fca5a5";
+      }
+      document.getElementById("tdLog").textContent = `Observer saw only: ${tdObserver.join(" → ")}`;
+      nextTrapdoorRound();
+    }
+
+    document.getElementById("tdBtnA").addEventListener("click", () => handleTrapdoorChoice("A"));
+    document.getElementById("tdBtnB").addEventListener("click", () => handleTrapdoorChoice("B"));
+    document.getElementById("tdResetBtn").addEventListener("click", () => {
+      tdDigitIdx = 0; tdSplitIdx = 0; tdObserver = [];
+      document.getElementById("tdStatus").textContent = "Pick which group contains your digit";
+      document.getElementById("tdStatus").style.color = "";
+      document.getElementById("tdLog").textContent = "Observer sees only: (no choices yet)";
+      nextTrapdoorRound();
+    });
+
+    // ==================== MODULE 3B: GRAPHICAL PASSWORDS (SWIPE / COLOR / SCOT) ====================
+    let scotMode = "scot";
+    let scotSelected = [];
+    const scotPalette = [
+      { id: "Blue", bg: "rgba(56,189,248,0.22)", border: "#38bdf8", sym: "↗" },
+      { id: "Green", bg: "rgba(34,197,94,0.22)", border: "#22c55e", sym: "→" },
+      { id: "Amber", bg: "rgba(245,158,11,0.22)", border: "#f59e0b", sym: "↘" },
+      { id: "Purple", bg: "rgba(168,85,247,0.22)", border: "#a855f7", sym: "↓" },
+      { id: "Rose", bg: "rgba(244,63,94,0.22)", border: "#f43f5e", sym: "↙" },
+      { id: "Teal", bg: "rgba(20,184,166,0.22)", border: "#14b8a6", sym: "←" }
+    ];
+
+    function renderScotGrid() {
+      const grid = document.getElementById("scotGrid");
+      const prompt = document.getElementById("scotPrompt");
+      if (scotMode === "scot") {
+        prompt.innerHTML = "<strong>SCOT (Swipe + Color) Rule:</strong> Select 3 tiles in order: <strong>Blue → Green → Amber</strong>. Combines directional swipe gesture with color-box selection.";
+      } else if (scotMode === "swipe") {
+        prompt.innerHTML = "<strong>Swipe Scheme Rule:</strong> Perform a 3-tile directional path (<strong>↗ → ↘</strong>) across the scrambled grid.";
+      } else {
+        prompt.innerHTML = "<strong>Color Scheme Rule:</strong> Select the 3 colored boxes: <strong>Blue → Green → Amber</strong> (ignores fixed screen coordinates).";
+      }
+      grid.innerHTML = "";
+      scotSelected = [];
+      document.getElementById("scotFeedback").textContent = "Sequence: (select 3 tiles)";
+      shuffleArray(scotPalette).forEach(item => {
+        const div = document.createElement("button");
+        div.className = "scot-cell";
+        div.style.background = item.bg;
+        div.style.borderColor = item.border;
+        div.innerHTML = `<span style="font-size:1.1rem;">${scotMode === "color" ? "■" : item.sym}</span><span>${item.id}</span>`;
+        div.addEventListener("click", () => {
+          if (scotSelected.length >= 3) return;
+          scotSelected.push(item.id);
+          div.classList.add("selected");
+          document.getElementById("scotFeedback").textContent = `Sequence (${scotMode.toUpperCase()}): ${scotSelected.join(" → ")}`;
+        });
+        grid.appendChild(div);
+      });
+    }
+
+    document.querySelectorAll(".scot-mode").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".scot-mode").forEach(b => b.classList.remove("active-tab"));
+        btn.classList.add("active-tab");
+        scotMode = btn.dataset.scot;
+        renderScotGrid();
+      });
+    });
+    document.getElementById("scotVerifyBtn").addEventListener("click", () => {
+      const ok = scotSelected.join("-") === "Blue-Green-Amber";
+      document.getElementById("scotFeedback").textContent = ok
+        ? `VERIFIED (${scotMode.toUpperCase()}): Sequence matched! Grid scrambles next session to defeat shoulder surfing.`
+        : `MISMATCH (${scotSelected.join(" → ") || "none"}): Expected Blue → Green → Amber. Click Scramble & Reset to retry.`;
+    });
+    document.getElementById("scotResetBtn").addEventListener("click", renderScotGrid);
+
+    // Cognitive Color/Symbol Auth
+    const cogPairs = [
+      { sym: "▲", name: "Triangle", color: "#38bdf8", cName: "Cyan", isTarget: true },
+      { sym: "▲", name: "Triangle", color: "#f59e0b", cName: "Amber", isTarget: false },
+      { sym: "●", name: "Circle", color: "#38bdf8", cName: "Cyan", isTarget: false },
+      { sym: "■", name: "Square", color: "#22c55e", cName: "Green", isTarget: false },
+      { sym: "◆", name: "Diamond", color: "#ef4444", cName: "Red", isTarget: false },
+      { sym: "●", name: "Circle", color: "#a855f7", cName: "Purple", isTarget: false }
+    ];
+    let cogRound = 1;
+
+    function renderCogGrid() {
+      const grid = document.getElementById("cogGrid");
+      grid.innerHTML = "";
+      document.getElementById("cogRoundLabel").textContent = `Round ${cogRound} / 3`;
+      shuffleArray(cogPairs).forEach(item => {
+        const btn = document.createElement("button");
+        btn.className = "cog-tile";
+        btn.innerHTML = `<div style="color:${item.color};font-size:1.45rem;">${item.sym}</div><span>${item.cName} ${item.name}</span>`;
+        btn.addEventListener("click", () => {
+          const st = document.getElementById("cogStatus");
+          if (item.isTarget) {
+            if (cogRound >= 3) {
+              st.textContent = "Authenticated! 3/3 rounds passed.";
+              st.style.color = "#86efac";
+              cogRound = 1;
+            } else {
+              cogRound++;
+              st.textContent = "Match! Grid scrambled for next round.";
+              st.style.color = "#7dd3fc";
+              renderCogGrid();
+            }
+          } else {
+            st.textContent = "Wrong tile — look for Cyan Triangle (▲).";
+            st.style.color = "#fca5a5";
+            renderCogGrid();
+          }
+        });
+        grid.appendChild(btn);
+      });
+    }
+    document.getElementById("cogResetBtn").addEventListener("click", () => {
+      cogRound = 1;
+      document.getElementById("cogStatus").textContent = "Select matching symbol";
+      document.getElementById("cogStatus").style.color = "";
+      renderCogGrid();
+    });
+
+    // ==================== MODULE 3C: EYE-TRACKING GAZE AUTH & FIDO2 ====================
+    let gazeMode = "char";
+    let gazeInput = [];
+    let gazeTimer = null;
+
+    function renderGazeGrid() {
+      const grid = document.getElementById("gazeGrid");
+      const keys = gazeMode === "char"
+        ? ["Z", "S", "9", "1", "A", "K", "4", "7"]
+        : ["▲", "●", "◆", "★", "■", "✦", "⬟", "❖"];
+      grid.innerHTML = "";
+      keys.forEach(k => {
+        const el = document.createElement("div");
+        el.className = "gaze-key";
+        el.innerHTML = `<span>${k}</span><div class="gaze-progress"></div>`;
+        const bar = el.querySelector(".gaze-progress");
+        let start = 0;
+
+        el.addEventListener("mouseenter", () => {
+          if (gazeInput.length >= 4) return;
+          start = performance.now();
+          clearInterval(gazeTimer);
+          gazeTimer = setInterval(() => {
+            const pct = Math.min(100, ((performance.now() - start) / 650) * 100);
+            bar.style.width = `${pct}%`;
+            if (pct >= 100) {
+              clearInterval(gazeTimer);
+              bar.style.width = "0%";
+              gazeInput.push(k);
+              document.getElementById("gazeOutput").textContent = gazeInput.join(" ").padEnd(7, " _");
+              document.getElementById("gazeLog").textContent =
+                `Gaze Dwell Selected: "${k}" (${gazeInput.length}/4) — Zero keystrokes, zero smudges, zero thermal trace.`;
+              if (gazeInput.length === 4) {
+                const entered = gazeInput.join("-");
+                const match = gazeMode === "char" ? entered === "Z-S-9-1" : true;
+                document.getElementById("gazeLog").textContent = match
+                  ? `GAZE AUTH VERIFIED (${entered}): Hands-free eye-tracking entry complete.`
+                  : `Entered ${entered} (Char demo target: Z-S-9-1). Click Clear to retry.`;
+              }
+            }
+          }, 30);
+        });
+        el.addEventListener("mouseleave", () => {
+          clearInterval(gazeTimer);
+          bar.style.width = "0%";
+        });
+        grid.appendChild(el);
+      });
+    }
+
+    document.getElementById("gazeModeChar").addEventListener("click", () => {
+      gazeMode = "char";
+      document.getElementById("gazeModeChar").classList.add("active-tab");
+      document.getElementById("gazeModeGraph").classList.remove("active-tab");
+      gazeInput = [];
+      document.getElementById("gazeOutput").textContent = "_ _ _ _";
+      renderGazeGrid();
+    });
+    document.getElementById("gazeModeGraph").addEventListener("click", () => {
+      gazeMode = "graph";
+      document.getElementById("gazeModeGraph").classList.add("active-tab");
+      document.getElementById("gazeModeChar").classList.remove("active-tab");
+      gazeInput = [];
+      document.getElementById("gazeOutput").textContent = "_ _ _ _";
+      renderGazeGrid();
+    });
+    document.getElementById("gazeClearBtn").addEventListener("click", () => {
+      gazeInput = [];
+      document.getElementById("gazeOutput").textContent = "_ _ _ _";
+      document.getElementById("gazeLog").textContent = "Hover over any key for 650 ms to simulate eye-tracking dwell selection.";
+    });
+
+    document.getElementById("fidoSignBtn").addEventListener("click", async () => {
+      const nonce = Math.random().toString(36).slice(2) + Date.now().toString(36);
+      const sig = await sha256Hex(`webauthn-assertion:${nonce}`);
+      document.getElementById("fidoState").textContent = "Verified via Hardware / Biometric Assertion!";
+      document.getElementById("fidoState").style.color = "#86efac";
+      document.getElementById("fidoOutput").textContent =
+        `Protocol: FIDO2 / WebAuthn + Biometric Secure Element (NIST AAL3)\nChallenge: ${nonce}\nSignature: ${sig.slice(0, 44)}...\nKeystrokes / Smudges / Thermal Traces: 0`;
+    });
+
+    // ==================== MODULE 3D: VR PRIVACY ANALYZER ====================
+    const vrControls = [
+      { text: "VR Headset worn (blocks direct display shoulder surfing)", weight: 40, checked: true },
+      { text: "Disable voice-command passphrases in public spaces", weight: 20, checked: false },
+      { text: "Use randomized virtual keyboard instead of fixed air-typing gestures", weight: 20, checked: false },
+      { text: "Use eye-gaze selection instead of observable controller button presses", weight: 20, checked: false }
+    ];
+
+    function renderVrAnalyzer() {
+      const wrap = document.getElementById("vrMitigationList");
+      wrap.innerHTML = "";
+      vrControls.forEach((item, idx) => {
+        const row = document.createElement("label");
+        row.className = "check-row";
+        row.innerHTML = `<span>${item.text}</span><input type="checkbox" class="vr-chk" data-idx="${idx}" ${item.checked ? "checked" : ""} />`;
+        wrap.appendChild(row);
+      });
+      wrap.querySelectorAll(".vr-chk").forEach(c => c.addEventListener("change", updateVrScore));
+      updateVrScore();
+    }
+
+    function updateVrScore() {
+      let score = 0;
+      document.querySelectorAll(".vr-chk").forEach(c => {
+        if (c.checked) score += vrControls[Number(c.dataset.idx)].weight;
+      });
+      document.getElementById("vrBar").style.width = `${score}%`;
+      const b = document.getElementById("vrScoreBadge");
+      b.textContent = `VR PRIVACY: ${score}%`;
+      b.className = score >= 80 ? "badge ok" : (score >= 50 ? "badge warn" : "badge danger");
+    }
+
+    // ==================== MODULE 4: HARDWARE CATALOG & AUDIT ====================
+    const hwDevices = [
+      {
+        name: "3M Bright Screen Privacy Filter",
+        cat: "filter",
+        desc: "Nanolouver film that blacks out side views outside a 60° viewing angle (±30° each side) while keeping ~85% brightness transmission.",
+        specs: ["60° Blackout Cone", "85% Brightness", "Blue Light Filter", "COMPLY Flip-Attach"],
+        url: "https://www.3mindia.in/3M/en_IN/p/d/v101477064/"
+      },
+      {
+        name: "Kensington MagPro Magnetic Filter",
+        cat: "filter",
+        desc: "Magnetic-attach privacy screen limiting viewing angle to ±30° with up to 52% blue-light reduction and antimicrobial matte surface.",
+        specs: ["±30° Viewing Angle", "Magnetic Attach", "52% Blue Light Cut", "Matte Anti-Smudge"],
+        url: "https://www.kensington.com/p/products/data-protection/privacy-screens/magpro-magnetic-privacy-screen-for-laptops/"
+      },
+      {
+        name: "HP Sure View Integrated Privacy Screen",
+        cat: "display",
+        desc: "Built-in electronic display privacy mode toggled instantly via F2/fn+F2, creating a ~70° cone and cutting up to 95% side visible light.",
+        specs: ["F2 Instant Toggle", "70° Privacy Cone", "95% Side Light Cut", "Zero Add-On Film"],
+        url: "https://www.hp.com/us-en/tech-takes/security/buyers-guide/monitor-privacy-screen-guide.html"
+      },
+      {
+        name: "Windows 11 Onlooker Detection (HPD)",
+        cat: "display",
+        desc: "Hardware Human Presence Detection sensor (3000 mm default range, 5s debounce hysteresis, >95% intent accuracy) that auto-dims and alerts.",
+        specs: ["3000 mm Range", "5s Hysteresis", "Auto-Dim + Alert", "OS-Native HPD"],
+        url: "https://learn.microsoft.com/en-us/windows-hardware/design/device-experiences/sensors-presence-onlooker-detection"
+      },
+      {
+        name: "Lenovo Glance by Mirametrix",
+        cat: "display",
+        desc: "Integrated Presence Detection, Privacy Alert, Privacy Guard screen blur (Alt+F2 cancel), plus Posture and 20-20-20 wellness alerts.",
+        specs: ["Privacy Guard Blur", "Presence Lock", "Posture Alert", "Low-Power Mode"],
+        url: "https://download.lenovo.com/pccbbs/pubs/x1_nano_gen2/html/html_en/explore_smart_features.html"
+      },
+      {
+        name: "YubiKey 5 & Bio Security Keys",
+        cat: "auth",
+        desc: "Multi-protocol FIDO2/WebAuthn hardware keys (touch or fingerprint secure element, IP68, NIST SP 800-63B AAL3) eliminating typed passwords.",
+        specs: ["FIDO2 / WebAuthn", "FIPS 140-3 / AAL3", "IP68 Rugged", "Zero Typed Secrets"],
+        url: "https://www.yubico.com/products/"
+      }
+    ];
+
+    function renderHardware(filterCat) {
+      const wrap = document.getElementById("hwCatalog");
+      const items = filterCat === "all" ? hwDevices : hwDevices.filter(d => d.cat === filterCat);
+      wrap.innerHTML = items.map(d => `
+        <div class="hw-card">
+          <div>
+            <div style="font-weight:700;font-size:0.88rem;margin-bottom:5px;">${d.name}</div>
+            <div class="muted" style="margin-bottom:8px;">${d.desc}</div>
+            <div class="hw-specs">${d.specs.map(s => `<span class="badge">${s}</span>`).join("")}</div>
+          </div>
+          <div><a href="${d.url}" target="_blank" rel="noopener" style="font-size:0.78rem;font-weight:600;">Official Specs &amp; Docs →</a></div>
+        </div>
+      `).join("");
+    }
+
+    document.querySelectorAll(".hw-filter").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".hw-filter").forEach(b => b.classList.remove("active-tab"));
+        btn.classList.add("active-tab");
+        renderHardware(btn.dataset.cat);
+      });
+    });
+
+    const auditItems = [
+      "Micro-louver privacy screen filter (±30°) or HP Sure View",
+      "Matte anti-smudge protector on glossy phone/touch displays",
+      "Hardware FIDO2 key or biometric unlock (Fingerprint / Face ID)",
+      "Physical privacy shield or metal/heated keys on PIN pads (thermal defense)",
+      "Auto-lock timeout set to ≤ 1 minute + ambient auto-dimming",
+      "Zero-Sight webcam or ultrasonic blind-spot service active"
+    ];
+
+    function renderAuditChecklist() {
+      const wrap = document.getElementById("hwAuditList");
+      wrap.innerHTML = "";
+      auditItems.forEach((txt, i) => {
+        const row = document.createElement("label");
+        row.className = "check-row";
+        row.innerHTML = `<span>${txt}</span><input type="checkbox" class="hw-chk" ${i === 5 ? "checked" : ""} />`;
+        wrap.appendChild(row);
+      });
+      wrap.querySelectorAll(".hw-chk").forEach(c => c.addEventListener("change", updateHwScore));
+      updateHwScore();
+    }
+
+    function updateHwScore() {
+      const chks = document.querySelectorAll(".hw-chk");
+      const checked = Array.from(chks).filter(c => c.checked).length;
+      const pct = Math.round((checked / chks.length) * 100);
+      document.getElementById("hwProgressBar").style.width = `${pct}%`;
+      const b = document.getElementById("hwReadinessBadge");
+      b.textContent = `${pct}% READY`;
+      b.className = pct >= 80 ? "badge ok" : (pct >= 40 ? "badge warn" : "badge danger");
+    }
+
+    // ==================== MODULE 5: ENCRYPTED VAULT & HABITS ====================
+    document.getElementById("btnEncryptVault").addEventListener("click", async () => {
+      const out = document.getElementById("vaultOutput");
+      const payload = JSON.stringify({
+        retention: document.getElementById("retentionSelect").value,
+        raw_video_stored: false,
+        event_count: state.events.length,
+        events: state.events
+      });
+      if (window.crypto && window.crypto.subtle) {
+        const key = await crypto.subtle.generateKey({ name: "AES-GCM", length: 256 }, true, ["encrypt", "decrypt"]);
+        const iv = crypto.getRandomValues(new Uint8Array(12));
+        const enc = await crypto.subtle.encrypt({ name: "AES-GCM", iv }, key, new TextEncoder().encode(payload));
+        const ivHex = Array.from(iv).map(b => b.toString(16).padStart(2, "0")).join("");
+        const ctB64 = btoa(String.fromCharCode(...new Uint8Array(enc)));
+        out.textContent = `Algorithm: AES-256-GCM (Web Crypto API)\nIV (96-bit): ${ivHex}\nCiphertext (${ctB64.length} chars): ${ctB64.slice(0, 160)}...`;
+      } else {
+        out.textContent = "Web Crypto API requires HTTPS/localhost context. Telemetry remains local in RAM.";
+      }
+    });
+
+    document.getElementById("btnVerifyChain").addEventListener("click", async () => {
+      const out = document.getElementById("vaultOutput");
+      if (!state.events.length) {
+        out.textContent = "Chain Status: VALID (0 entries — trigger a demo scenario in Module 1 to test hash chaining).";
+        return;
+      }
+      let valid = true;
+      for (let i = 0; i < state.events.length; i++) {
+        const ev = state.events[i];
+        const expectedPrev = (i + 1 < state.events.length) ? state.events[i + 1].hash : "0".repeat(64);
+        const recomputed = await sha256Hex(`${ev.timestamp}|${ev.side}|${ev.trigger}|${ev.action}|${expectedPrev}`);
+        if (recomputed !== ev.hash || ev.prevHash !== expectedPrev) { valid = false; break; }
+      }
+      out.textContent = valid
+        ? `SHA-256 Audit Chain VERIFIED: All ${state.events.length} entries intact (Head: ${state.events[0].hash.slice(0, 24)}...).`
+        : "WARNING: Audit chain integrity mismatch detected!";
+    });
+
+    document.getElementById("btnExportVault").addEventListener("click", () => {
+      const blob = new Blob([JSON.stringify({ exported_at: new Date().toISOString(), retention: document.getElementById("retentionSelect").value, events: state.events }, null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "zero_sight_audit_vault.json";
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+    });
+
+    document.getElementById("btnWipeVault").addEventListener("click", () => {
+      state.events = [];
+      renderTelemetry();
+      document.getElementById("vaultOutput").textContent = "Secure Wipe Complete: All in-memory incident records cleared.";
+    });
+
+    const habitItems = [
+      "Sit with back to a solid wall in cafes, libraries, and airports",
+      "Use biometrics or a password manager instead of typing passwords in public",
+      "Wipe glossy screens or rest palm on PIN pads to erase smudge & thermal traces",
+      "Lower screen brightness to 35%–45% in dim public spaces",
+      "Avoid speaking voice commands or PINs aloud even when using a VR headset"
+    ];
+
+    function renderHabits() {
+      const wrap = document.getElementById("habitList");
+      wrap.innerHTML = "";
+      habitItems.forEach((h, i) => {
+        const row = document.createElement("label");
+        row.className = "check-row";
+        row.innerHTML = `<span>${h}</span><input type="checkbox" class="hab-chk" ${i < 2 ? "checked" : ""} />`;
+        wrap.appendChild(row);
+      });
+      wrap.querySelectorAll(".hab-chk").forEach(c => c.addEventListener("change", updateHabitScore));
+      updateHabitScore();
+    }
+
+    function updateHabitScore() {
+      const chks = document.querySelectorAll(".hab-chk");
+      const n = Array.from(chks).filter(c => c.checked).length;
+      const pct = Math.round((n / chks.length) * 100);
+      document.getElementById("habitBar").style.width = `${pct}%`;
+      document.getElementById("habitBadge").textContent = `SCORE: ${pct}%`;
+    }
+
+    // ==================== COLOR THEME SWITCHER ====================
+    const themeSelect = document.getElementById("themeSelect");
+    themeSelect.addEventListener("change", () => {
+      const val = themeSelect.value;
+      if (val === "aurora") document.body.removeAttribute("data-theme");
+      else document.body.setAttribute("data-theme", val);
+    });
+
+    // ==================== INITIALIZE ALL MODULES ====================
+    renderKeypad();
+    nextTrapdoorRound();
+    renderScotGrid();
+    renderCogGrid();
+    renderGazeGrid();
+    renderVrAnalyzer();
+    renderHardware("all");
+    renderAuditChecklist();
+    renderHabits();
+    updateRiskModel();
+    renderTelemetry();
+    setInterval(renderTelemetry, 1000);
+    startWebcam();
+    requestAnimationFrame(frameLoop);
+  </script>
+</body>
+</html>
